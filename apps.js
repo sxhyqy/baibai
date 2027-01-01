@@ -680,3 +680,59 @@ async function sendTh() {
   }
   sv(); renderTheater();
 }
+/* === 修复补丁：丝滑手势双页横滑 === */
+let curHomePg = 0;
+function initPagerSwipe() {
+  const pager = $('pager');
+  if (!pager || pager.querySelector('.pager-track')) return;
+  const pages = [...pager.querySelectorAll(':scope > .page')];
+  if (pages.length < 2) return;
+  const track = document.createElement('div');
+  track.className = 'pager-track';
+  track.id = 'pagerTrack';
+  pages.forEach(p => track.appendChild(p));
+  pager.appendChild(track);
+
+  let sx = 0, sy = 0, dx = 0, dragging = false, locked = '';
+  pager.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0;
+    dragging = true; locked = '';
+    track.classList.add('dragging');
+  }, { passive: true });
+  pager.addEventListener('touchmove', e => {
+    if (!dragging) return;
+    const mx = e.touches[0].clientX - sx, my = e.touches[0].clientY - sy;
+    if (!locked && (Math.abs(mx) > 8 || Math.abs(my) > 8)) {
+      locked = Math.abs(mx) > Math.abs(my) ? 'x' : 'y';
+    }
+    if (locked !== 'x') return;
+    dx = mx;
+    const base = -curHomePg * pager.clientWidth;
+    const edge = (curHomePg === 0 && dx > 0) || (curHomePg === pages.length - 1 && dx < 0);
+    track.style.transform = `translate3d(${base + (edge ? dx * 0.25 : dx)}px,0,0)`;
+  }, { passive: true });
+  const endDrag = () => {
+    if (!dragging) return;
+    dragging = false;
+    track.classList.remove('dragging');
+    if (locked === 'x' && Math.abs(dx) > Math.max(40, pager.clientWidth * 0.16)) {
+      if (dx < 0 && curHomePg < pages.length - 1) curHomePg++;
+      else if (dx > 0 && curHomePg > 0) curHomePg--;
+    }
+    goHomePage(curHomePg);
+    dx = 0; locked = '';
+  };
+  pager.addEventListener('touchend', endDrag, { passive: true });
+  pager.addEventListener('touchcancel', endDrag, { passive: true });
+}
+function goHomePage(i) {
+  initPagerSwipe();
+  curHomePg = Math.max(0, Math.min(1, i));
+  const track = $('pagerTrack');
+  if (track) track.style.transform = `translate3d(${-curHomePg * 100}%,0,0)`;
+  $('pd0')?.classList.toggle('on', curHomePg === 0);
+  $('pd1')?.classList.toggle('on', curHomePg === 1);
+}
+function onPagerScroll() {}
+setTimeout(initPagerSwipe, 0);
