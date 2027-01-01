@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#d7e3ef" />
+<title>我和你 · 小手机</title>
+<link rel="stylesheet" href="style.css" />
+<style id="ucc"></style>
+</head>
+<body data-env="day">
+<div class="stage">
+  <div class="phone" id="phoneRoot">
+    <!-- Static wallpaper & weather layers (60fps friendly) -->
+    <div class="wl" id="wallLayer"></div>
+    <div class="wo"></div>
+    <div class="rain-layer" id="rainLayer"></div>
+
+    <!-- In-app banner, toast, mask, popups -->
+    <div class="banner" id="banner" onclick="onBannerClick()">
+      <b id="banTitle">微信</b>
+      <span id="banBody"></span>
+    </div>
+    <div class="toast" id="toast"></div>
+    <div class="mask" id="mask" onclick="closePop()"></div>
+    <div class="ctx" id="ctx"></div>
+    <div class="modal" id="modal"></div>
+    <input type="file" accept="image/*" id="chatImgInput" style="display:none" onchange="onChatImgPicked(event)" />
+
+    <!-- Slow mail fold -> seal -> fly overlay -->
+    <div class="mail-stage" id="mailStage">
+      <svg class="postbox-ico" viewBox="0 0 64 64">
+        <rect x="29" y="42" width="6" height="18" rx="2" fill="#7c8799"/>
+        <path d="M12 28a16 14 0 0 1 16-14h14a10 10 0 0 1 10 10v20H12z" fill="#6f8096" stroke="#fff" stroke-width="2"/>
+        <rect x="16" y="29" width="16" height="3.5" rx="1.7" fill="#fff"/>
+        <g class="pb-flag">
+          <rect x="46" y="16" width="3" height="20" rx="1.5" fill="#d96b78"/>
+          <rect x="46" y="14" width="12" height="8" rx="1.5" fill="#e57f8a"/>
+        </g>
+      </svg>
+      <div class="env-wrap">
+        <div class="env-back"></div>
+        <div class="env-sheet">
+          <div class="env-st" id="animMailTitle">一封慢邮</div>
+          <div class="env-lines"><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="env-pocket"></div>
+        <div class="env-bottom"></div>
+        <div class="env-flap"></div>
+        <div class="seal-ring"></div>
+        <div class="env-wax" id="animWax">我</div>
+      </div>
+      <div class="mail-anim-txt" id="mailAnimTxt">正在折好信纸…</div>
+    </div>
+
+    <!-- Unopened authentic WeChat red packet overlay -->
+    <div class="rp-mask" id="rpMask">
+      <div class="rp-env">
+        <div class="rp-flap">
+          <div class="rp-snd"><b id="rpAv">T</b><span id="rpFrom">发出的红包</span></div>
+          <div class="rp-wish" id="rpWish">大吉大利</div>
+          <div class="rp-arc"></div>
+        </div>
+        <button class="rp-open-btn" id="rpOpenBtn" onclick="spinOpenRp()">開</button>
+      </div>
+      <button class="rp-x" onclick="closeRpMask()">×</button>
+    </div>
+
+    <!-- Opened red packet detail sheet -->
+    <div class="rp-detail" id="rpDetail">
+      <div class="rpd-head">
+        <button class="rpd-back" onclick="closeRpDetail()">‹</button>
+        <span style="font-size:15px;font-weight:500;padding-top:3px">红包详情</span>
+        <span style="width:24px"></span>
+      </div>
+      <div class="rpd-hero">
+        <div class="rpd-from"><b id="rpdAv">T</b><span id="rpdFrom">红包</span></div>
+        <div class="rpd-wish" id="rpdWish"></div>
+        <div class="rpd-amt"><b id="rpdMyAmt">0.00</b><span>元</span></div>
+        <div class="rpd-tip">已存入小金库 ›</div>
+      </div>
+      <div class="rpd-list-h" id="rpdHead"></div>
+      <div id="rpdClaims"></div>
+    </div>
+
+    <!-- Lock screen (default ON, PIN 0101) -->
+    <div class="lock" id="lockScr">
+      <div class="lw" id="lockWallLayer"></div>
+      <div class="ld"></div>
+      <div class="lock-inner">
+        <div>
+          <div class="lk-top"><span>LOCKED</span><span id="lockWeather">晴</span></div>
+          <div class="lk-clock" id="lockClk">00:00</div>
+          <div class="lk-date" id="lockDate"></div>
+          <div class="lk-notifs" id="lockNotifs"></div>
+        </div>
+        <div class="lk-pad">
+          <div class="lk-tip" id="lockTip">输入密码解锁（默认 0101）</div>
+          <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
+          <div class="pin-grid" id="pinGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Voice / Video Call overlay -->
+    <div class="call" id="callOv">
+      <img class="call-bg" id="callBg" alt="" />
+      <div class="call-pip" id="callPip"></div>
+      <div class="call-head">
+        <b id="callName">TA</b>
+        <div class="hint" id="callState">呼叫中…</div>
+      </div>
+      <div class="call-mid">
+        <div class="call-halo"><i></i><i style="animation-delay:1.1s"></i><div class="av lg" id="callAv"></div></div>
+        <div class="g-card call-sub" id="callSub">等待接听…</div>
+        <div class="row ctr" id="callInpRow" style="display:none;max-width:300px;margin:10px auto 0;flex-wrap:nowrap">
+          <input class="inp" id="callTxtInp" placeholder="打字也可以聊…" onkeydown="if(event.key==='Enter')sendCallTxt()" />
+          <button class="pill dk" onclick="sendCallTxt()">说</button>
+        </div>
+      </div>
+      <div class="row ctr" id="callBtns" style="gap:20px;position:relative;z-index:2"></div>
+    </div>
+
+    <!-- Main App Shell -->
+    <div class="shell">
+      <!-- HOME: 2-Page Swipeable Desktop -->
+      <section class="view active" id="v-home">
+        <div class="topbar">
+          <span class="top-clk" id="topClk">00:00</span>
+          <div class="row" style="gap:6px">
+            <div class="env-wrap">
+              <button class="env-pill" onclick="toggleEnvPop(event)" id="envPill">晴</button>
+              <div class="env-pop" id="envPop"></div>
+            </div>
+            <button class="ib sm" onclick="lockNow()" id="topLockBtn" title="锁屏"></button>
+          </div>
+        </div>
+
+        <div class="pager" id="pager" onscroll="onPagerScroll()">
+          <!-- Page 1: Photo Widgets + Companion + Music -->
+          <div class="page">
+            <div class="date-row">
+              <div class="big-clk" id="bigClk">00:00</div>
+              <div class="date-meta"><b id="dateTop"></b><div id="dateSub"></div></div>
+            </div>
+
+            <div class="hero-card" onclick="$('fHero').click()">
+              <img id="imgHero" style="display:none" alt="" />
+              <svg class="hero-art" id="artHero" viewBox="0 0 360 140" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                  <linearGradient id="hg0" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#c9d9ea"/><stop offset="0.52" stop-color="#dfcfdc"/><stop offset="1" stop-color="#f2dfd0"/>
+                  </linearGradient>
+                </defs>
+                <rect width="360" height="140" fill="url(#hg0)"/>
+                <circle cx="276" cy="42" r="24" fill="#fff8e8" opacity="0.88"/>
+                <path d="M0 98Q110 72 220 96T360 84v56H0z" fill="#6f7e90" opacity="0.28"/>
+                <path d="M0 112Q130 92 360 104v36H0z" fill="#505d6e" opacity="0.32"/>
+              </svg>
+              <div class="hero-scrim"></div>
+              <div class="hero-meta">
+                <div><b id="heroNames">我 × TA</b><div id="heroSince"></div></div>
+                <div class="hero-days"><b id="heroDays">1</b><span> days</span></div>
+              </div>
+              <input type="file" accept="image/*" id="fHero" style="display:none" onchange="upHomePhoto('h',event)" />
+            </div>
+
+            <div class="g2">
+              <div class="pol-mini" onclick="$('fMini').click()">
+                <div class="pol-mini-in">
+                  <img id="imgMini" style="display:none" alt="" />
+                  <svg id="artMini" viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice">
+                    <rect width="160" height="120" fill="#e6ecf2"/>
+                    <circle cx="114" cy="36" r="20" fill="#fff8ec" opacity="0.78"/>
+                    <path d="M0 88Q60 66 160 84v36H0z" fill="#8b99ab" opacity="0.3"/>
+                  </svg>
+                </div>
+                <div class="pol-mini-cap">MEMORY · 01</div>
+                <input type="file" accept="image/*" id="fMini" style="display:none" onchange="upHomePhoto('m',event)" />
+              </div>
+
+              <div class="g-card pet-slot" onclick="onPetTap()">
+                <img class="full" id="imgPet" style="display:none" alt="" />
+                <div class="pet-ring" id="petRing"></div>
+                <div class="lbl">Companion</div>
+                <div class="hint">PNG / GIF</div>
+                <input type="file" accept="image/*" id="fPet" style="display:none" onchange="upHomePhoto('p',event)" />
+              </div>
+            </div>
+
+            <div class="g-card music-wg" id="homeMusicWg" onclick="go('music')">
+              <div class="mw-disc"><i></i></div>
+              <div class="mw-info">
+                <div class="lbl el" id="wgTrackTitle">暖灯夜曲（试听）</div>
+                <div class="hint el" id="wgTrackLyr">暖黄台灯轻轻亮着</div>
+              </div>
+              <button class="mw-play" onclick="event.stopPropagation();togTrack()" id="wgPlayBtn"></button>
+            </div>
+
+            <div class="g4" id="homeGrid1"></div>
+          </div>
+
+          <!-- Page 2: Toolbox, Lucky Jar & Remaining Apps -->
+          <div class="page">
+            <div class="g2">
+              <div class="g-card box-wg" id="boxWg" onclick="openBoxAnimated()">
+                <div class="box-stage" id="boxStage">
+                  <svg viewBox="0 0 64 56" style="width:54px;height:48px;overflow:visible">
+                    <rect x="12" y="25" width="40" height="22" rx="6" fill="rgba(255,255,255,0.68)" stroke="currentColor" stroke-width="1.8"/>
+                    <rect x="27" y="29" width="10" height="7" rx="2" fill="#d9829a"/>
+                    <g class="box-lid">
+                      <rect x="10" y="16" width="44" height="10" rx="4" fill="rgba(255,255,255,0.92)" stroke="currentColor" stroke-width="1.8"/>
+                    </g>
+                  </svg>
+                </div>
+                <b class="lbl">百宝箱</b>
+                <span class="hint">暗号·便签·百件·胶囊</span>
+              </div>
+
+              <div class="g-card box-wg jar-wg" id="jarWg" onclick="shakeJar()">
+                <div class="box-stage">
+                  <svg class="jar-svg" viewBox="0 0 56 56" style="width:48px;height:48px">
+                    <rect x="17" y="8" width="22" height="7" rx="3" fill="rgba(255,255,255,0.72)" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M15 17h26l3 27a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6z" fill="rgba(255,255,255,0.44)" stroke="currentColor" stroke-width="1.8"/>
+                    <rect x="20" y="30" width="10" height="6" rx="1.5" transform="rotate(-14 25 33)" fill="#f4d7b2"/>
+                    <rect x="27" y="35" width="10" height="6" rx="1.5" transform="rotate(12 32 38)" fill="#f2c4cf"/>
+                  </svg>
+                </div>
+                <b class="lbl">幸运玻璃罐</b>
+                <span class="hint el" style="max-width:128px" id="jarSub">轻点摇纸条</span>
+              </div>
+            </div>
+
+            <div class="g-card"><div class="g4" id="homeGrid2"></div></div>
+          </div>
+        </div>
+
+        <div class="page-dots">
+          <button class="on" id="pd0" onclick="goHomePage(0)"></button>
+          <button id="pd1" onclick="goHomePage(1)"></button>
+        </div>
+        <div class="dock" id="dock"></div>
+      </section>
+
+      <!-- WECHAT: Session List / Moments / Me -->
+      <section class="view" id="v-wx">
+        <div class="hdr">
+          <button class="ib" data-bk="home"></button>
+          <div class="hdr-mid"><div class="hdr-t" id="wxHeadTit">微信</div></div>
+          <button class="ib" id="wxHeadAct" onclick="onWxHeadAct()"></button>
+        </div>
+
+        <div class="scroll" id="wxListPane">
+          <div class="list-box" id="roomListBox"></div>
+        </div>
+
+        <div class="scroll" id="wxMomPane" style="display:none">
+          <div class="g-card">
+            <textarea class="ta" id="momInp" placeholder="发一条动态…"></textarea>
+            <img id="momPre" style="max-width:120px;border-radius:12px;display:none" alt="" />
+            <div class="row spb">
+              <div class="row">
+                <label class="pill up">配图<input type="file" accept="image/*" onchange="pickMomImg(event)" /></label>
+                <input class="inp" id="momLoc" placeholder="地点" style="width:92px;padding:5px 9px" />
+              </div>
+              <button class="pill dk" onclick="postMoment()">发布</button>
+            </div>
+          </div>
+          <div id="momList" class="cg"></div>
+        </div>
+
+        <div class="scroll" id="wxMePane" style="display:none"></div>
+        <div class="wxt" id="wxTabbar"></div>
+      </section>
+
+      <!-- CHAT ROOM (Private or Group) + On-demand Game Dock -->
+      <section class="view" id="v-room">
+        <div class="hdr">
+          <button class="ib" onclick="backToWxList()" id="rmBack"></button>
+          <div class="hdr-mid">
+            <div class="hdr-t" id="roomTitle">TA</div>
+            <div class="hdr-s" id="roomSub">在线</div>
+          </div>
+          <div class="row" style="gap:5px;flex-wrap:nowrap">
+            <button class="ib" id="rmCallBtn" onclick="startCall('audio')"></button>
+            <button class="ib" id="rmSetBtn" onclick="opSet('perms')"></button>
+          </div>
+        </div>
+
+        <!-- On-demand Collapsible Game Dock (hidden until + -> 小游戏 or AI [game:]) -->
+        <div class="game-dock" id="gameDock">
+          <div class="gd-bar">
+            <div class="gd-left" onclick="toggleGameCollapse()">
+              <b id="gdTitle">井字棋</b>
+              <span class="gd-badge" id="gdBadge">轮到你</span>
+            </div>
+            <div class="row" style="gap:4px">
+              <button class="gd-ico" onclick="toggleGameCollapse()"><svg class="gd-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+              <button class="gd-ico" onclick="exitGameDock()"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+            </div>
+          </div>
+          <div class="gd-body">
+            <div class="gd-tabs" id="gdTabs"></div>
+            <div id="gdContent"></div>
+          </div>
+        </div>
+
+        <div class="scroll" id="msgBox"></div>
+
+        <div class="cmw">
+          <div class="qbar" id="qbar">
+            <span class="el" id="qbarTxt"></span>
+            <button onclick="clearQuote()" style="font-weight:700">×</button>
+          </div>
+          <div class="drawer" id="stkDrawer">
+            <div class="row spb" style="margin-bottom:7px">
+              <div class="seg-mini">
+                <button class="on" id="stTabMine" onclick="switchStkTab('mine')">我的</button>
+                <button id="stTabAi" onclick="switchStkTab('ai')">TA 的</button>
+              </div>
+              <label class="pill up">+ 上传<input type="file" accept="image/*" multiple onchange="uploadStickers(event)" /></label>
+            </div>
+            <div id="stkContent"></div>
+          </div>
+          <div class="drawer" id="plusDrawer">
+            <div class="g4" id="plusGrid"></div>
+          </div>
+          <div class="cmp">
+            <button class="ci" id="btnStk" onclick="toggleDrawer('stk')"></button>
+            <button class="ci" id="btnPlus" onclick="toggleDrawer('plus')"></button>
+            <input id="chatInp" placeholder="发一句消息…" onkeydown="if(event.key==='Enter')sendRoomMsg()" onfocus="closeDrawers()" />
+            <button class="pill dk send-b" onclick="sendRoomMsg()">发送</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- OFFLINE THEATER -->
+      <section class="view" id="v-theater">
+        <div class="hdr">
+          <button class="ib" data-bk="home"></button>
+          <div class="hdr-mid"><div class="hdr-t">线下剧场</div><div class="hdr-s" id="thSub">第 1 章</div></div>
+          <button class="ib" id="aaBtn" style="font-size:12px;font-weight:700" onclick="toggleAa()">Aa</button>
+        </div>
+        <div class="ch-bar" id="chBar"></div>
+        <div class="aa-panel" id="aaPanel">
+          <div class="aa-row">
+            <span class="aa-lbl">字号</span>
+            <button class="step-b" onclick="stepTh('psz',-0.5,11,22)">−</button>
+            <input type="range" id="rSz" min="11" max="22" step="0.5" oninput="setThNum('psz',this.value)" />
+            <button class="step-b" onclick="stepTh('psz',0.5,11,22)">+</button>
+            <span class="aa-val" id="vSz">14.0px</span>
+          </div>
+          <div class="aa-row">
+            <span class="aa-lbl">行距</span>
+            <button class="step-b" onclick="stepTh('plh',-0.05,1.4,2.6)">−</button>
+            <input type="range" id="rLh" min="1.4" max="2.6" step="0.05" oninput="setThNum('plh',this.value)" />
+            <button class="step-b" onclick="stepTh('plh',0.05,1.4,2.6)">+</button>
+            <span class="aa-val" id="vLh">1.85</span>
+          </div>
+          <div class="aa-row">
+            <span class="aa-lbl">段距</span>
+            <input type="range" id="rGp" min="4" max="28" step="1" oninput="setThNum('pgp',this.value)" />
+            <span class="aa-val" id="vGp">12px</span>
+          </div>
+          <div class="aa-row">
+            <span class="aa-lbl">我的</span>
+            <div class="seg-mini" style="flex:1" id="meStyleSeg">
+              <button data-m="card" onclick="setMeStyle('card')">微底卡片</button>
+              <button data-m="line" onclick="setMeStyle('line')">细竖线</button>
+              <button data-m="right" onclick="setMeStyle('right')">右偏气泡</button>
+            </div>
+          </div>
+          <div class="aa-row" style="justify-content:space-between">
+            <div class="row" style="gap:6px">
+              <button class="pill" id="tgInd" onclick="toggleThOpt('ind')">首行缩进</button>
+              <button class="pill" id="tgHl" onclick="toggleThOpt('dhl')">对白高亮</button>
+            </div>
+            <div class="row" style="gap:6px" id="paperSw"></div>
+          </div>
+        </div>
+        <div class="prose-area" id="proseArea" data-paper="glass" data-me="card"></div>
+        <div class="cmw">
+          <div class="cmp">
+            <input id="thInp" placeholder="写下动作或对白…" onkeydown="if(event.key==='Enter')sendTh()" />
+            <button class="pill dk send-b" onclick="sendTh()">发送</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CASSETTE MUSIC PLAYER -->
+      <section class="view" id="v-music">
+        <div class="hdr">
+          <button class="ib" data-bk="home"></button>
+          <div class="hdr-mid"><div class="hdr-t">磁带点歌台</div></div>
+          <button class="pill" id="btnDemoTop" onclick="playDemoQuick()">试听</button>
+        </div>
+        <div class="scroll">
+          <div class="g-card">
+            <div class="cas-stage" id="casStage">
+              <i class="sc sc1"></i><i class="sc sc2"></i><i class="sc sc3"></i><i class="sc sc4"></i>
+              <div class="cas-lbl">
+                <div class="cas-ttl el" id="tapeTitle">暖灯夜曲（试听）</div>
+                <div class="cas-sub">STEREO · SIDE A</div>
+              </div>
+              <div class="cas-win">
+                <div class="rslot"><div class="troll" id="rollL"></div><div class="rhub"></div></div>
+                <div class="rslot"><div class="troll" id="rollR"></div><div class="rhub"></div></div>
+              </div>
+              <div class="cas-ft"><span>SIDE A</span><span>90 MIN</span></div>
+            </div>
+            <div class="lyr-wrap">
+              <div class="lyr-box" id="lyrBox"></div>
+              <button class="pill lyr-snap" id="lyrSnap" onclick="snapToCurrent()">回到当前句</button>
+            </div>
+            <div class="prog-row">
+              <span id="curTxt">0:00</span>
+              <input type="range" class="prog-range" id="progRange" min="0" max="100" value="0" oninput="onSeek(this.value)" />
+              <span id="durTxt">0:40</span>
+            </div>
+            <div class="ctrl-row">
+              <button class="ctrl-side" onclick="stepTrack(-1)" id="btnPrev"></button>
+              <button class="ctrl-main" onclick="togTrack()" id="btnPlay"></button>
+              <button class="ctrl-side" onclick="stepTrack(1)" id="btnNext"></button>
+            </div>
+          </div>
+          <div class="g-card">
+            <div class="row spb"><b class="lbl">添加歌曲</b><label class="pill up">上传音频<input type="file" accept="audio/*" onchange="uploadTrack(event)" /></label></div>
+            <input class="inp" id="inpTrkName" placeholder="歌名（上传自动取文件名）" />
+            <input class="inp" id="inpTrkUrl" placeholder="或粘贴 .mp3 直链" />
+            <textarea class="ta" id="inpTrkLyr" placeholder="粘贴 LRC 时间戳或纯文本歌词"></textarea>
+            <div class="row ctr"><button class="pill dk" onclick="addUrlTrack()">加入歌单</button></div>
+          </div>
+          <div id="trkList" class="cg"></div>
+        </div>
+      </section>
+
+      <!-- SLOW MAIL -->
+      <section class="view" id="v-mail">
+        <div class="hdr">
+          <button class="ib" data-bk="home"></button>
+          <div class="hdr-mid"><div class="hdr-t">慢邮信箱</div></div>
+          <span class="hint" id="mailCnt"></span>
+        </div>
+        <div class="scroll">
+          <div class="seg-mini" style="width:100%">
+            <button style="flex:1" id="mtW" class="on" onclick="setMailTab('w')">写新信</button>
+            <button style="flex:1" id="mtB" onclick="setMailTab('b')">邮筒与回信</button>
+          </div>
+          <div id="mailBody" class="cg"></div>
+        </div>
+      </section>
+
+      <!-- POLAROID, DIARY, RECEIPT, TOOLBOX, WORLDBOOK, ANNI, CYCLE, FAV -->
+      <section class="view" id="v-pol">
+        <div class="hdr"><button class="ib" data-bk="home"></button><div class="hdr-mid"><div class="hdr-t">拍立得相册</div></div><button class="pill" onclick="openPolModal()">+ 新增</button></div>
+        <div class="scroll"><div class="pol-grid" id="polGrid"></div></div>
+      </section>
+      <section class="view" id="v-diary">
+        <div class="hdr"><button class="ib" data-bk="home"></button><div class="hdr-mid"><div class="hdr-t">日记</div></div><button class="pill" onclick="aiWriteDiary()">写一篇</button></div>
+        <div class="scroll" id="diaryList"></div>
+      </section>
+      <section class="view" id="v-rcpt">
+        <div class="hdr"><button class="ib" data-bk="home"></button><div class="hdr-mid"><div class="hdr-t">每日小票</div></div><button class="pill" onclick="renderReceipt()">重打</button></div>
+        <div class="scroll" id="rcptBody"></div>
+      </section>
+      <section class="view" id="v-box">
+        <div class="hdr"><button class="ib" data-bk="home"></button><div class="hdr-mid"><div class="hdr-t">百宝箱</div></div><span style="width:34px"></span></div>
+        <div class="tabs" id="boxTabs"></div>
+        <div class="scroll" id="boxBody"></div>
+      </section>
+      <section class="view" id="v-wb">
+        <div class="hdr"><button class="ib" data-bk="home"></button><div class="hdr-mid"><div class="hdr-t">世界书</div></div><label class="pill up">导入<input type="file" accept=".json" onchange="impWB(event)" /></label></div>
+        <div class="scroll">
+          <div class="g-card">
+            <label class="chk"><span>启用世界书注入</span><input type="checkbox" id="cwb" onchange="S.wb.on=this.checked;sv()" /></label>
+            <div class="row">
+              <button class="pill" onclick="expWB()">导出</button>
+              <button class="pill" onclick="$('wbForm').style.display=$('wbForm').style.display==='none'?'flex':'none'">+ 新增</button>
+              <button class="pill dg" onclick="if(confirm('清空世界书？')){S.wb.e=[];sv();renderWB()}">清空</button>
+            </div>
+          </div>
+          <div class="g-card" id="wbForm" style="display:none">
+            <input class="inp" id="wbName" placeholder="条目名称" />
+            <div class="g2"><label class="chk"><span>常驻</span><input type="checkbox" id="wbConst" checked /></label><input class="inp" type="number" id="wbPrio" value="10" placeholder="优先级" /></div>
+            <input class="inp" id="wbKeys" placeholder="关键词（逗号隔开）" />
+            <textarea class="ta" id="wbText" placeholder="条目内容…"></textarea>
+            <button class="pill dk" onclick="addWB()">保存</button>
+          </div>
+          <div id="wbList" class="cg"></div>
+        </div>
+      </section>
+      <section class="view" id="v-anni">
+        <div class="hdr"><button class="ib" data-bk="home"></button><div class="hdr-mid"><div class="hdr-t">纪念日</div></div><span style="width:34px"></span></div>
+        <div class="scroll">
+          <div class="g-card" style="text-align:center">
+            <b style="font-size:36px;font-weight:300" id="anniDays">1</b>
+            <span class="hint">days together</span>
+            <input type="date" class="inp" id="anniStart" style="max-width:190px;margin:4px auto 0;text-align:center" onchange="if(this.value){S.pf.sd=this.value;sv();renderAnni();syncHome()}" />
+          </div>
+          <div class="g-card">
+            <input class="inp" id="anniTit" placeholder="特别的日子名" />
+            <div class="g2"><input type="date" class="inp" id="anniDate" /><select class="sel" id="anniType"><option value="c">每年倒数</option><option value="s">已过去</option></select></div>
+            <button class="pill dk" onclick="addAnni()">添加</button>
+          </div>
+          <div id="anniList" class="cg"></div>
+        </div>
+      </section>
+      <section class="view" id="v-cycle">
+        <div class="hdr"><button class="ib" data-bk="home"></button><div class="hdr-mid"><div class="hdr-t">经期记录</div></div><span style="width:34px"></span></div>
+        <div class="scroll">
+          <div class="g-card" style="text-align:center">
+            <b style="font-size:30px;font-weight:300" id="cyDay">--</b>
+            <span class="hint" id="cyInfo">未设置</span>
+            <div class="row ctr">
+              <button class="pill dk" onclick="markCy('开始',1)">今天来了</button>
+              <button class="pill" onclick="markCy('结束',0)">今天结束</button>
+            </div>
+          </div>
+          <div class="g-card">
+            <input type="date" class="inp" id="cyLast" onchange="svCy()" />
+            <div class="g2"><input type="number" class="inp" id="cyLen" onchange="svCy()" placeholder="周期天数" /><input type="number" class="inp" id="cyDur" onchange="svCy()" placeholder="持续天数" /></div>
+            <label class="chk"><span>同步给 TA 记忆（受权限开关控制）</span><input type="checkbox" id="cyShare" onchange="svCy()" /></label>
+          </div>
+          <div id="cyLog" class="cg"></div>
+        </div>
+      </section>
+      <section class="view" id="v-fav">
+        <div class="hdr"><button class="ib" data-bk="wxme"></button><div class="hdr-mid"><div class="hdr-t">收藏 · 语音博物馆</div></div><span style="width:34px"></span></div>
+        <div class="scroll" id="favList"></div>
+      </section>
+
+      <!-- SETTINGS (Vertical smooth list + sub-pages) -->
+      <section class="view" id="v-set">
+        <div class="hdr">
+          <button class="ib" onclick="setBack()" id="setBackBtn"></button>
+          <div class="hdr-mid"><div class="hdr-t" id="setTitle">设置</div></div>
+          <span style="width:34px"></span>
+        </div>
+        <div class="scroll" id="setHome"></div>
+        <div class="scroll" id="setSub" style="display:none"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script src="apps.js"></script>
+<script src="extras.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>
