@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<meta name="theme-color" content="#faf3f6" />
+<title>暖灯小屋 · 小白机 2.0</title>
+<link rel="stylesheet" href="style.css" />
+<style id="userChatCss"></style>
+</head>
+<body>
+<div class="stage">
+  <div class="shell is-locked" id="shell" data-pal="berry">
+
+    <!-- Static soft backdrop visible behind iOS App Switcher -->
+    <div class="desk-bg" aria-hidden="true"></div>
+    <div class="desk-veil" aria-hidden="true"></div>
+
+    <!-- Global Toast & Top Push Notification Banner -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <button class="banner" id="banner" type="button" onclick="onBannerTap()">
+      <span class="ban-ic" id="banIc">♪</span>
+      <span class="ban-tx">
+        <b id="banTitle">新消息</b>
+        <span id="banSub"></span>
+      </span>
+      <span class="ban-go">查看</span>
+    </button>
+
+    <!-- Hidden Shared File Pickers -->
+    <input type="file" accept="image/*" id="pickImage" class="sr-file" />
+    <input type="file" accept="image/*" multiple id="pickImages" class="sr-file" />
+    <input type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple id="pickAudio" class="sr-file" />
+    <input type="file" accept=".json,application/json" id="pickJson" class="sr-file" />
+    <input type="file" accept=".json,.png,application/json,image/png" id="pickCard" class="sr-file" />
+
+    <!-- Boot Splash Screen -->
+    <div class="splash" id="splash" aria-hidden="true">
+      <div class="sp-stars"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="sp-moon-box">
+        <svg viewBox="0 0 64 64" width="54" height="54" aria-hidden="true">
+          <path d="M40 12a20 20 0 1 0 12 35A16 16 0 1 1 40 12z" fill="#ffe6a8" stroke="#4f3a4a" stroke-width="2.6" stroke-linejoin="round"/>
+          <circle cx="46" cy="20" r="2.2" fill="#fff"/>
+          <circle cx="19" cy="18" r="1.6" fill="#fff"/>
+          <path d="M51 30l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2z" fill="#f7b4c8"/>
+        </svg>
+      </div>
+      <div class="sp-title">我和你</div>
+      <div class="sp-sub">WARM LAMP · OS 2.0</div>
+    </div>
+
+    <!-- LOCK SCREEN -->
+    <div class="lock-layer" id="lockLayer">
+      <div class="lk-wp-img" id="lkWpImg" aria-hidden="true"></div>
+      <div class="lk-front" id="lkFront">
+        <div class="lk-top-row">
+          <span class="lk-brand" id="lkBrand">WARM LAMP</span>
+          <button class="lk-tone-btn" id="lkToneBtn" type="button" onclick="toggleLockTone()">浅字</button>
+        </div>
+
+        <div class="lk-head">
+          <div class="lk-date" id="lkDate">1月1日 星期五</div>
+          <div class="lk-lunar" id="lkLunar"></div>
+          <div class="lk-clk" id="lkClk">00:00</div>
+          <div class="lk-chip" id="lkChip"><i></i><span id="lkChipTx">暖灯在线</span></div>
+        </div>
+
+        <div class="lk-mid" aria-hidden="true"></div>
+
+        <div class="lk-bot">
+          <div class="pbox lk-now" id="lkNowCard">
+            <div class="lk-nt">
+              <div class="lk-disc" onclick="openAppFromLock('music')"><i></i></div>
+              <div class="lk-ntx" onclick="openAppFromLock('music')">
+                <b id="lkMuTitle">暖灯夜曲</b>
+                <small id="lkMuSub">窗边八音盒</small>
+              </div>
+              <div class="lk-mbtns">
+                <button class="lk-mb" type="button" onclick="musicStep(-1)" aria-label="上一首">
+                  <svg viewBox="0 0 24 24"><rect x="5" y="6" width="2.4" height="12" rx="1.2"/><path d="M18 7a1 1 0 0 1 0 10L10 12.6a1 1 0 0 1 0-1.2z"/></svg>
+                </button>
+                <button class="lk-mb main" id="lkPlayBtn" type="button" onclick="musicToggle()" aria-label="播放暂停"></button>
+                <button class="lk-mb" type="button" onclick="musicStep(1)" aria-label="下一首">
+                  <svg viewBox="0 0 24 24"><rect x="16.6" y="6" width="2.4" height="12" rx="1.2"/><path d="M6 7a1 1 0 0 0 0 10l8-4.4a1 1 0 0 0 0-1.2z"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="lk-prog"><i id="lkProg"></i></div>
+          </div>
+
+          <button class="lk-notif" id="lkNotif" type="button" onclick="openPin('wx')" style="display:none">
+            <span class="ln-av" id="lkNotifAv"></span>
+            <span class="ln-tx">
+              <b><span id="lkNotifWho">新消息</span><span id="lkNotifTime">刚刚</span></b>
+              <span class="ln-msg" id="lkNotifMsg"></span>
+            </span>
+          </button>
+
+          <div class="swipe-cue" onclick="openPin()">
+            <i class="swipe-bar"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Passcode Sheet -->
+    <div class="pin-layer" id="pinLayer">
+      <div class="pin-head">
+        <b id="pinTitle">输入密码</b>
+        <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="pin-pad" id="pinPad"></div>
+      <div class="pin-foot">
+        <button type="button" onclick="closePin()">取消</button>
+        <button type="button" onclick="pinBackspace()">退格</button>
+      </div>
+    </div>
+
+    <!-- 100% FULL-SCREEN OFFLINE NOVEL MODE -->
+    <div class="novel-ov ind hl" id="novelOv" data-paper="ivory" data-me="card" style="--psz:16px;--plh:2;--pgp:14px">
+      <div class="nv-scroll" id="nvScroll"></div>
+      <div class="nv-whisper">
+        <span id="nvChapWhisper">第 1 章</span>
+        <span id="nvCountWhisper"></span>
+      </div>
+
+      <div class="nv-top">
+        <button class="nv-pill" style="justify-self:start" type="button" onclick="closeNovel('home')">桌面</button>
+        <b id="nvTopTitle">第 1 章</b>
+        <button class="nv-pill dk" style="justify-self:end" type="button" onclick="closeNovel('chat')">线上</button>
+      </div>
+
+      <div class="nv-bot">
+        <div class="nv-chs" id="nvChaps"></div>
+        <div class="nv-aa" id="nvAa">
+          <div class="aa-r">
+            <span class="aa-l">字号</span>
+            <button class="aa-stp" type="button" onclick="stepNovel('psz',-0.5,11,22)">−</button>
+            <input type="range" id="nvRangeSz" min="11" max="22" step="0.5" value="16" oninput="setNovelStyle('psz',this.value)" />
+            <button class="aa-stp" type="button" onclick="stepNovel('psz',0.5,11,22)">+</button>
+            <span class="aa-v" id="nvValSz">16.0px</span>
+          </div>
+          <div class="aa-r">
+            <span class="aa-l">行距</span>
+            <button class="aa-stp" type="button" onclick="stepNovel('plh',-0.05,1.4,2.6)">−</button>
+            <input type="range" id="nvRangeLh" min="1.4" max="2.6" step="0.05" value="2" oninput="setNovelStyle('plh',this.value)" />
+            <button class="aa-stp" type="button" onclick="stepNovel('plh',0.05,1.4,2.6)">+</button>
+            <span class="aa-v" id="nvValLh">2.00</span>
+          </div>
+          <div class="aa-r">
+            <span class="aa-l">段距</span>
+            <input type="range" id="nvRangeGp" min="4" max="28" step="1" value="14" oninput="setNovelStyle('pgp',this.value)" />
+            <span class="aa-v" id="nvValGp">14px</span>
+          </div>
+          <div class="aa-r">
+            <span class="aa-l">我的</span>
+            <div class="me-seg" id="nvMeSeg">
+              <button type="button" class="on" data-m="card" onclick="setNovelMeStyle('card')">微底</button>
+              <button type="button" data-m="line" onclick="setNovelMeStyle('line')">竖线</button>
+              <button type="button" data-m="right" onclick="setNovelMeStyle('right')">气泡</button>
+            </div>
+          </div>
+          <div class="aa-r spb">
+            <div class="row" style="gap:5px">
+              <button class="nv-pill dk" id="nvBtnInd" type="button" onclick="toggleNovelFlag('ind')">缩进</button>
+              <button class="nv-pill dk" id="nvBtnHl" type="button" onclick="toggleNovelFlag('hl')">对白</button>
+            </div>
+            <div class="row" style="gap:6px" id="nvPaperSw">
+              <button type="button" class="p-sw on" data-p="ivory" style="background:#faf6ee" onclick="setNovelPaper('ivory')" aria-label="米纸"></button>
+              <button type="button" class="p-sw" data-p="mist" style="background:#eef2f5" onclick="setNovelPaper('mist')" aria-label="雾蓝"></button>
+              <button type="button" class="p-sw" data-p="white" style="background:#ffffff" onclick="setNovelPaper('white')" aria-label="纯白"></button>
+              <button type="button" class="p-sw" data-p="night" style="background:#1c1f26" onclick="setNovelPaper('night')" aria-label="夜读"></button>
+            </div>
+          </div>
+        </div>
+        <div class="nv-cmp">
+          <button class="nv-pill" type="button" onclick="$('nvAa').classList.toggle('on')">Aa</button>
+          <input class="nv-inp" id="nvInp" placeholder="写下你的下一段…" />
+          <button class="nv-pill dk" id="nvSendBtn" type="button" onclick="sendNovel()">续写</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOREGROUND APP STAGE -->
+    <div class="app-stage" id="appStage">
+      <div class="hm-wp-img" id="hmWpImg" aria-hidden="true"></div>
+
+      <section class="view on" id="v-home"></section>
+      <section class="view" id="v-wx"></section>
+      <section class="view" id="v-music"></section>
+      <section class="view" id="v-mail"></section>
+      <section class="view" id="v-store"></section>
+      <section class="view" id="v-wb"></section>
+      <section class="view" id="v-gal"></section>
+      <section class="view" id="v-pol"></section>
+      <section class="view" id="v-rcpt"></section>
+      <section class="view" id="v-diary"></section>
+      <section class="view" id="v-anniv"></section>
+      <section class="view" id="v-period"></section>
+      <section class="view" id="v-wallet"></section>
+      <section class="view" id="v-tb"></section>
+      <section class="view" id="v-mt"></section>
+      <section class="view" id="v-xhs"></section>
+      <section class="view" id="v-wbapp"></section>
+      <section class="view" id="v-pancake"></section>
+      <section class="view" id="v-g2048"></section>
+      <section class="view" id="v-gms"></section>
+      <section class="view" id="v-gsl"></section>
+      <section class="view" id="v-gbj"></section>
+      <section class="view" id="v-ghz"></section>
+      <section class="view" id="v-gnono"></section>
+      <section class="view" id="v-gmem"></section>
+      <section class="view" id="v-gfl"></section>
+      <section class="view" id="v-gai"></section>
+      <section class="view" id="v-set"></section>
+
+      <div class="home-zone" id="homeZone" aria-label="返回桌面或打开后台">
+        <i class="home-bar"></i>
+      </div>
+    </div>
+
+    <!-- Floating Draggable Mini-Vinyl Bubble -->
+    <div class="float-vinyl" id="floatVinyl" role="button" tabindex="0" aria-label="正在播放悬浮标">
+      <div class="fv-disc"><i></i></div>
+      <button class="fv-tog" id="fvTogBtn" type="button" onclick="event.stopPropagation();musicToggle()" aria-label="播放暂停"></button>
+    </div>
+
+    <!-- 60fps iOS Multitasking App Switcher -->
+    <div class="ios-sw" id="iosSw">
+      <div class="sw-top-lbl" id="swLbl">多任务</div>
+      <div class="ios-deck" id="iosDeck">
+        <div class="ios-deck-inner" id="deckInner"></div>
+      </div>
+      <div class="sw-bottom">
+        <button class="sw-btn" type="button" onclick="closeSwitcher()">返回</button>
+        <button class="sw-btn danger" type="button" onclick="clearAllApps()">清理全部</button>
+      </div>
+    </div>
+
+    <!-- Red Packet Overlays -->
+    <div class="rp-mask" id="rpMask">
+      <div class="rp-env">
+        <div class="rp-flap">
+          <div class="rp-av" id="rpEnvAv"></div>
+          <b id="rpFrom">红包</b>
+          <div class="rp-wish" id="rpWish">一点暖暖心意</div>
+          <div class="rp-arc"></div>
+        </div>
+        <button class="rp-open-btn" id="rpOpenBtn" type="button" onclick="confirmOpenRp()">開</button>
+      </div>
+      <button class="rp-x" type="button" onclick="$('rpMask').classList.remove('open')">×</button>
+    </div>
+
+    <div class="rp-detail" id="rpDetail">
+      <div class="rpd-head">
+        <button class="rpd-back" type="button" onclick="$('rpDetail').classList.remove('open')">‹</button>
+        <span>红包详情</span>
+        <span style="width:24px"></span>
+      </div>
+      <div class="rpd-hero">
+        <b id="rpdFrom">红包</b>
+        <div class="rpd-wish" id="rpdWish"></div>
+        <div class="rpd-amt-row"><b id="rpdAmt">0.00</b><span>元</span></div>
+      </div>
+      <div id="rpdList"></div>
+    </div>
+
+    <!-- Shared Modal / Sheet / Lightbox / Context Popover -->
+    <div class="modal-mask" id="modalMask" onclick="if(event.target===this)closeModal()">
+      <div class="pbox modal-box" id="modalBox"></div>
+    </div>
+    <div class="sheet-mask" id="sheetMask" onclick="closeSheet()"></div>
+    <div class="sheet" id="sheetBox"></div>
+    <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+      <img id="lbImg" alt="" />
+      <div class="lb-cap" id="lbCap"></div>
+      <div class="lb-acts" onclick="event.stopPropagation()" id="lbActs"></div>
+    </div>
+    <div class="ctx-mask" id="ctxMask" onclick="closeCtx()"></div>
+    <div class="ctx-pop" id="ctxPop"></div>
+
+  </div>
+</div>
+
+<!-- 10 Clean Modular Scripts (Games split out at 100% full craft!) -->
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script src="apps.js"></script>
+<script src="music.js"></script>
+<script src="extras.js"></script>
+<script src="games1.js"></script>
+<script src="games2.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>
