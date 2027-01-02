@@ -1,6 +1,5 @@
 /* =========================================================
-   小白机 2.0 · settings.js (Fixed: Full Char Edit/Rename/Delete,
-   Live API Timer + Cancel, Worker Snippet, Honest MiniMax TTS Diag)
+   小白机 2.0 · settings.js (with Font Mode Switch + MiniMax TTS Diag)
    ========================================================= */
 'use strict';
 
@@ -8,6 +7,14 @@ let _setSub = 'main';
 let _fetchedModels = [];
 let _apiDiagTimer = 0;
 let _ttsDiagTimer = 0;
+
+function applyFontMode(mode) {
+  const m = mode === 'pixel' ? 'pixel' : 'default';
+  S.fontMode = m;
+  if ($('shell')) $('shell').dataset.font = m;
+  document.body.dataset.font = m;
+  saveState();
+}
 
 function openSetSub(sub) {
   clearInterval(_apiDiagTimer);
@@ -59,17 +66,25 @@ function renderSettings() {
       </div>
       <div class="grp-lbl">系统与体验</div>
       <div class="pbox s-grp">
-        <button class="s-row" type="button" onclick="openSetSub('look')"><span class="s-ic" style="background:var(--acc-soft)">色</span><div class="s-main">外观与整机换肤<small>${esc((PALETTES.find(p=>p.id===S.pal)||PALETTES[0]).name)}</small></div><span class="s-val">›</span></button>
+        <button class="s-row" type="button" onclick="openSetSub('look')"><span class="s-ic" style="background:var(--acc-soft)">色</span><div class="s-main">外观与整机换肤<small>${esc((PALETTES.find(p=>p.id===S.pal)||PALETTES[0]).name)} · ${S.fontMode==='pixel'?'像素字体':'默认字体'}</small></div><span class="s-val">›</span></button>
         <button class="s-row" type="button" onclick="openSetSub('vol')"><span class="s-ic" style="background:var(--gold-soft)">声</span><div class="s-main">声音与音量<small>音效 / 语音 / 唱片独立 0%–150%</small></div><span class="s-val">›</span></button>
         <button class="s-row" type="button" onclick="openSetSub('lock')"><span class="s-ic" style="background:#e6edf2">锁</span><div class="s-main">锁屏与通知<small>密码 ${esc(S.lock.pin)}</small></div><span class="s-val">›</span></button>
         <button class="s-row" type="button" onclick="openSetSub('backup')"><span class="s-ic" style="background:var(--acc2-soft)">备</span><div class="s-main">备份与主题包<small>更新 APK 前导出配置备份</small></div><span class="s-val">›</span></button>
         <button class="s-row" type="button" onclick="openSetSub('guide')"><span class="s-ic" style="background:#ece4ea">？</span><div class="s-main">使用说明<small>手势、编辑与小技巧</small></div><span class="s-val">›</span></button>
       </div>`;
   } else if (_setSub === 'look') {
+    const fm = S.fontMode === 'pixel' ? 'pixel' : 'default';
     b.innerHTML = `
       <div class="pbox" style="padding:13px;display:flex;flex-direction:column;gap:9px">
         <b style="font-size:13px">内置色调</b>
         <div class="row" style="flex-wrap:wrap;gap:7px">${PALETTES.map(p=>`<button type="button" class="pill ${S.pal===p.id?'acc':''}" onclick="applyPalette('${p.id}');renderSettings()"><i style="width:9px;height:9px;border-radius:50%;background:${p.dot};display:block;border:1px solid #fff"></i>${p.name}</button>`).join('')}</div>
+      </div>
+      <div class="pbox" style="padding:13px;display:flex;flex-direction:column;gap:9px">
+        <div class="row spb"><b style="font-size:13px">整机字体</b><span style="font-family:var(--mono);font-size:10px;color:var(--mu)">pixel.ttf</span></div>
+        <div class="seg">
+          <button type="button" class="${fm==='default'?'on':''}" onclick="applyFontMode('default');renderSettings()">默认字体</button>
+          <button type="button" class="${fm==='pixel'?'on':''}" onclick="applyFontMode('pixel');renderSettings()">像素字体</button>
+        </div>
       </div>
       <div class="pbox s-grp">
         <button class="s-row" type="button" onclick="pickLockWp()"><div class="s-main">更换锁屏壁纸</div><span class="s-val">›</span></button>
@@ -106,7 +121,7 @@ function renderSettings() {
         <div class="s-row"><div class="s-main">启用 MiniMax 语音合成<small>点播语音条时合成省余额</small></div><button class="sw ${S.tts.enabled?'on':''}" type="button" onclick="S.tts.enabled=!S.tts.enabled;this.classList.toggle('on',S.tts.enabled);saveState()"></button></div>
       </div>
       <div class="pbox" style="padding:13px;display:flex;flex-direction:column;gap:8px">
-        <input class="inp" id="ttsUrl" value="${esc(S.tts.url)}" placeholder="https://api.minimaxi.com/v1/t2a_v2（只填 /v1 也会自动补全）" onchange="S.tts.url=this.value.trim();saveState()" />
+        <input class="inp" id="ttsUrl" value="${esc(S.tts.url)}" placeholder="https://api.minimaxi.com/v1/t2a_v2" onchange="S.tts.url=this.value.trim();saveState()" />
         <input class="inp" id="ttsKey" type="password" value="${esc(S.tts.key)}" placeholder="MiniMax API Key" onchange="S.tts.key=this.value.trim();saveState()" />
         <input class="inp" id="ttsGid" value="${esc(S.tts.groupId)}" placeholder="GroupId（可选）" onchange="S.tts.groupId=this.value.trim();saveState()" />
         <input class="inp" id="ttsModel" value="${esc(S.tts.model)}" placeholder="speech-2.8-hd / speech-2.8-turbo" onchange="S.tts.model=this.value.trim();saveState()" />
@@ -153,11 +168,11 @@ function renderSettings() {
           <div class="av" id="chav_${c.id}">${esc(c.name.slice(0,1))}</div>
           <div style="flex:1;min-width:0">
             <b style="display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.name)}</b>
-            <small style="color:var(--mu);font-size:10.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc((c.desc||'点卡片可改名/编辑设定').slice(0,26))}</small>
+            <small style="color:var(--mu);font-size:10.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc((c.desc||'').slice(0,26))}</small>
           </div>
           <button class="pill soft" style="padding:4px 9px;font-size:10.5px" type="button" onclick="event.stopPropagation();openCharEditor('${c.id}')">编辑</button>
           <button class="pill acc" style="padding:4px 9px;font-size:10.5px" type="button" onclick="event.stopPropagation();chatWithChar('${c.id}')">聊</button>
-        </div>`).join('') : '<div class="pbox" style="padding:20px;text-align:center;color:var(--mu);font-size:12px">默认干净空库，请新建或导入酒馆角色卡</div>'}`;
+        </div>`).join('') : '<div class="pbox" style="padding:20px;text-align:center;color:var(--mu);font-size:12px">默认干净空库</div>'}`;
     S.chars.forEach(c => { if (c.avMedia) idbGet(c.avMedia).then(u => { const el=$('chav_'+c.id); if(el&&u) el.innerHTML=`<img src="${u}" alt=""/>`; }); });
   } else if (_setSub === 'perms') {
     const items = [['time','读取当前时间'],['weather','读取窗景天气'],['period','读取经期记录'],['worldbook','挂载世界书'],['recall','允许主动撤回'],['photo','允许主动拍照'],['voice','允许语音条'],['sticker','允许发表情'],['redpacket','允许发红包'],['letter','允许主动来信']];
@@ -179,12 +194,10 @@ function renderSettings() {
     </div>`;
   } else if (_setSub === 'guide') {
     b.innerHTML = `<div class="pbox" style="padding:14px;font-size:12.5px;line-height:1.85">
-      <div>• <b>锁屏</b>：底部往上滑推出密码盘（默认 <code>0101</code>），右上角切深/浅文字。</div>
-      <div>• <b>桌面</b>：左右滑动双页，长按任意图标进入抖动编辑（改名 / 换图 / 移除）。</div>
-      <div>• <b>多任务后台</b>：按住最底部横杠往上滑唤出 iOS 层叠后台，上滑卡片关闭。</div>
-      <div>• <b>角色卡 vs 世界书</b>：角色卡是聊天对象（在「设置 → 角色卡管理」里导入或改名删除）；薄备忘等设定集请导入到「世界书」。</div>
-      <div>• <b>API 稳定建议</b>：推荐开启流式输出；若本地 APK 易断流，建议挂到 GitHub Pages 或配 Cloudflare Worker 小桥。</div>
-      <div>• <b>微信</b>：长按气泡弹出引用/复制/撤回；顶栏切全屏线下小说；轻点小说屏幕中央呼出菜单。</div>
+      <div>• <b>锁屏</b>：底部上滑输密码（默认 <code>0101</code>），右上切深/浅字。</div>
+      <div>• <b>桌面</b>：左右滑动多页，长按图标进入抖动即可直接拖拽换位，拖到屏幕边缘自动翻页。</div>
+      <div>• <b>多任务后台</b>：按住最底部横杠上滑打开层叠卡片，上滑卡片关闭。</div>
+      <div>• <b>自定义字体</b>：将字体命名为 <code>pixel.ttf</code> 放入与 <code>index.html</code> 同目录，在「外观与换肤」里即可随时切换。</div>
     </div>`;
   }
 }
@@ -196,7 +209,6 @@ function importBackupFile() { pickFiles('json', false, async f => { try { const 
 function resetAllData() { if (confirm('清空全部本地数据并还原初始状态？')) { localStorage.removeItem(STORE_KEY); location.reload(); } }
 
 function testTtsBtn() {
-  /* Flush live input values directly so focused fields aren't stale! */
   if ($('ttsUrl'))   S.tts.url     = $('ttsUrl').value.trim();
   if ($('ttsKey'))   S.tts.key     = $('ttsKey').value.trim();
   if ($('ttsGid'))   S.tts.groupId = $('ttsGid').value.trim();
@@ -204,7 +216,6 @@ function testTtsBtn() {
   if ($('ttsVid'))   S.tts.voiceId = $('ttsVid').value.trim();
   if ($('ttsSpeed')) S.tts.speed   = +$('ttsSpeed').value || 1.0;
   saveState();
-
   const resolvedEp = typeof buildMiniMaxUrl === 'function' ? buildMiniMaxUrl(S.tts.url, S.tts.groupId) : S.tts.url;
   const diag = $('ttsDiag');
   clearInterval(_ttsDiagTimer);
@@ -214,15 +225,12 @@ function testTtsBtn() {
     const s = Math.floor((Date.now() - t0) / 1000);
     if ($('ttsDiag')) $('ttsDiag').textContent = `正在合成测试语音（${s}s）…\n实际地址：${resolvedEp}`;
   }, 500);
-
   synthesizeMiniMax('你好，这是一条测试语音。', '', { force: true })
     .then(m => {
       clearInterval(_ttsDiagTimer); _ttsDiagTimer = 0;
       if (!m) { if ($('ttsDiag')) { $('ttsDiag').className = 'diag err'; $('ttsDiag').textContent = '未生成音频'; } return; }
       idbGet(m).then(u => {
-        const a = new Audio(u);
-        a.volume = Math.min(1, (S.vol.voc || 100) / 100);
-        a.play().catch(() => {});
+        const a = new Audio(u); a.volume = Math.min(1, (S.vol.voc || 100) / 100); a.play().catch(() => {});
         if ($('ttsDiag')) { $('ttsDiag').className = 'diag ok'; $('ttsDiag').textContent = `合成成功！已开始播放。\n实际地址：${resolvedEp}`; }
         toast('合成成功');
       });
@@ -238,8 +246,7 @@ function chatWithChar(cid) { const ch = S.chars.find(x => x.id === cid); if (!ch
 
 function startDiagClock(prefix) {
   clearInterval(_apiDiagTimer);
-  const t0 = Date.now();
-  const d = $('saDiag'), cb = $('saCancelBtn');
+  const t0 = Date.now(), d = $('saDiag'), cb = $('saCancelBtn');
   if (cb) cb.style.display = 'inline-flex';
   if (d) { d.className = 'diag'; d.textContent = `${prefix}（0s）…`; }
   _apiDiagTimer = setInterval(() => {
@@ -247,24 +254,17 @@ function startDiagClock(prefix) {
     if ($('saDiag')) $('saDiag').textContent = `${prefix}（已等待 ${s}s）…`;
   }, 500);
 }
-function stopDiagClock() {
-  clearInterval(_apiDiagTimer); _apiDiagTimer = 0;
-  if ($('saCancelBtn')) $('saCancelBtn').style.display = 'none';
-}
+function stopDiagClock() { clearInterval(_apiDiagTimer); _apiDiagTimer = 0; if ($('saCancelBtn')) $('saCancelBtn').style.display = 'none'; }
 
 async function setDoFetchModels() {
   S.api.base = $('saBase').value.trim(); S.api.key = $('saKey').value.trim(); S.api.proxy = $('saProxy').value.trim(); saveState();
   startDiagClock('正在拉取 /v1/models');
   try {
-    _fetchedModels = await apiFetchModels(S.api);
-    stopDiagClock();
+    _fetchedModels = await apiFetchModels(S.api); stopDiagClock();
     if ($('saDiag')) { $('saDiag').className = 'diag ok'; $('saDiag').textContent = `拉取成功，共 ${_fetchedModels.length} 个模型。`; }
     openModal(`<b>选择模型（${_fetchedModels.length}）</b><input class="inp" id="mfQ" placeholder="搜索…" oninput="filterMList()" /><div id="mfList" style="max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:5px"></div>`);
     filterMList();
-  } catch (e) {
-    stopDiagClock();
-    if ($('saDiag')) { $('saDiag').className = 'diag err'; $('saDiag').textContent = e.message; }
-  }
+  } catch (e) { stopDiagClock(); if ($('saDiag')) { $('saDiag').className = 'diag err'; $('saDiag').textContent = e.message; } }
 }
 function filterMList() {
   const q = ($('mfQ')?.value || '').trim().toLowerCase(), box = $('mfList'); if (!box) return;
@@ -280,13 +280,9 @@ async function setDoTestConn() {
     const out = await callLLM([{ role:'user', content:'只回复两个字：连上了' }], { stream: S.api.stream, timeoutMs: 35000 });
     stopDiagClock();
     if ($('saDiag')) { $('saDiag').className = 'diag ok'; $('saDiag').textContent = `连接成功！返回：「${out.trim().slice(0, 40)}」`; }
-  } catch (e) {
-    stopDiagClock();
-    if ($('saDiag')) { $('saDiag').className = 'diag err'; $('saDiag').textContent = e.message; }
-  }
+  } catch (e) { stopDiagClock(); if ($('saDiag')) { $('saDiag').className = 'diag err'; $('saDiag').textContent = e.message; } }
 }
 
-/* Full Character Card Editor (Create / Rename / Edit / Avatar / Delete!) */
 function openCharEditor(charId) {
   const existing = charId ? S.chars.find(c => c.id === charId) : null;
   let avMid = existing ? existing.avMedia : null;
@@ -318,8 +314,7 @@ function openCharEditor(charId) {
       toast(`已保存「${name}」`);
     } else {
       const ch = { id:uid('ch'), name, desc:$('ceDesc').value.trim(), personality:$('cePers').value.trim(), scenario:'', firstMes:$('ceFirst').value.trim(), sysPrompt:$('ceSys').value.trim(), avMedia:avMid };
-      S.chars.push(ch); ensureRoomForChar(ch);
-      toast(`已创建「${name}」`);
+      S.chars.push(ch); ensureRoomForChar(ch); toast(`已创建「${name}」`);
     }
     saveState(); closeModal(); renderSettings();
   };
@@ -340,8 +335,6 @@ function importCharCard() {
       let obj = null;
       if (/\.png$/i.test(f.name) || f.type === 'image/png') obj = parsePngCharaChunk(await f.arrayBuffer());
       else obj = JSON.parse(await f.text());
-
-      /* Friendly guard: prevent accidentally importing a Worldbook JSON as a Character Card! */
       if (looksLikeWorldbookJson(obj)) {
         openModal(`<b>这是世界书文件哦</b><div style="font-size:12.5px;line-height:1.65;color:var(--mu)">检测到「${esc(f.name)}」是世界书格式，不是角色卡～要帮你直接导入到「世界书架」吗？</div><div class="row spb"><button class="pill" type="button" onclick="closeModal()">取消</button><button class="pill acc" type="button" id="moveWbBtn">导进世界书架</button></div>`);
         $('moveWbBtn').onclick = () => {
@@ -351,18 +344,11 @@ function importCharCard() {
         };
         return;
       }
-
       const ch = normalizeCharCard(obj, f.name.replace(/\.[^.]+$/,''));
-      if (/\.png$/i.test(f.name)) {
-        const u = await compressImageFile(f, 420, 0.85);
-        if (u) ch.avMedia = await saveMediaDataUrl(u, 'cav');
-      }
+      if (/\.png$/i.test(f.name)) { const u = await compressImageFile(f, 420, 0.85); if (u) ch.avMedia = await saveMediaDataUrl(u, 'cav'); }
       S.chars.push(ch);
-      if (ch.bookEntries && ch.bookEntries.length) {
-        S.wb.books.unshift({ id:uid('bk'), name: ch.name + ' · 附带书', on:true, open:false, entries: ch.bookEntries });
-      }
-      ensureRoomForChar(ch);
-      saveState(); renderSettings(); toast(`已导入「${ch.name}」`);
+      if (ch.bookEntries && ch.bookEntries.length) S.wb.books.unshift({ id:uid('bk'), name: ch.name + ' · 附带书', on:true, open:false, entries: ch.bookEntries });
+      ensureRoomForChar(ch); saveState(); renderSettings(); toast(`已导入「${ch.name}」`);
     } catch (e) { toast(e.message || '导入失败'); }
   });
 }
@@ -400,6 +386,7 @@ function onAppOpened(id) {
 
 (function boot() {
   applyPalette(S.pal);
+  applyFontMode(S.fontMode);
   applyChatCss();
   applyWallpapers();
   buildPinPad();
