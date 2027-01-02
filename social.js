@@ -1,6 +1,6 @@
 /* =========================================================
-   小白机 2.0 · social.js (v3 · Final Polished Edition)
-   - 布纹立体日记本（轻快丝滑翻盖 + 1:1 信纸 +4.5px 压线）
+   小白机 2.0 · social.js (v3 · Complete Final Polished Edition)
+   - 布纹立体日记本（轻快丝滑翻盖 + 1:1 信纸 +4.5px 压线 + 心情标签）
    - 纯现实时间外卖/快递（无测试按钮、快递日期表达、到站取件码、推送通知）
    - 粗体无衬线杂志封面（淘宝/小红书四款版式/美团店标）
    - 微博搜索 + 金银铜 Top3 精致热搜榜
@@ -76,7 +76,7 @@
     .soc-htag{padding:1.5px 5.5px;border-radius:5px;font-size:9px;font-weight:800;color:#fff;flex-shrink:0}
     .soc-htag.boom{background:#d4425c}.soc-htag.hot{background:#e86a3a}.soc-htag.new{background:#5c9bd0}.soc-htag.rec{background:#66ae8a}
     /* Woven Cloth Diary Bookshelf + Lightweight Smooth Flip + Exact +4.5px Lines */
-    .soc-shelf{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px;padding:6px 2px 10px}
+    .soc-shelf{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px;padding:6px 2px 12px}
     .soc-book{position:relative;aspect-ratio:3/3.9;border-radius:5px 12px 12px 5px;border:2.2px solid var(--line);box-shadow:4px 5px 0 var(--sh),inset 14px 0 0 rgba(79,58,74,.11);padding:14px 13px 14px 23px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;text-align:left;transition:transform .14s ease}
     .soc-book:active{transform:translateY(2px)}
     .soc-book::before{content:"";position:absolute;inset:0;border-radius:3px 10px 10px 3px;pointer-events:none;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.11) 0,rgba(255,255,255,.11) 2px,transparent 2px,transparent 5px)}
@@ -90,7 +90,7 @@
     .soc-bk-lbl b{display:block;font-size:15px;font-weight:800;line-height:1.28;color:var(--line)}
     .soc-bk-meta{position:relative;z-index:2;font-family:var(--mono);font-size:9px;color:var(--line);font-weight:700;background:rgba(255,255,255,.8);padding:2px 8px;border-radius:99px;align-self:flex-start}
     .soc-bk-add{aspect-ratio:3/3.9;border-radius:5px 12px 12px 5px;border:2.2px dashed #c8aab8;background:rgba(255,255,255,.52);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--mu);font-weight:700;font-size:12px}
-    /* Ultra-light GPU flip transition (no scale/heavy shadows = zero stutter!) */
+    /* Ultra-light GPU flip transition (no scale/heavy shadows = zero stutter) */
     .soc-flip-ov{position:fixed;inset:0;z-index:110;display:none;align-items:center;justify-content:center;background:rgba(79,58,74,.24);perspective:900px}
     .soc-flip-ov.on{display:flex}
     .soc-flip-box{position:relative;width:196px;height:260px}
@@ -100,10 +100,11 @@
     .soc-pg-in{animation:socPgIn .22s ease}
     @keyframes socPgIn{from{opacity:.45;transform:translateX(8px)}to{opacity:1;transform:none}}
     .soc-nb-paper{background:#fffdf9;border:2.2px solid var(--line);border-radius:8px 14px 14px 8px;box-shadow:4px 5px 0 var(--sh);overflow:hidden}
-    .soc-nb-head{padding:12px 16px;border-bottom:1.8px solid rgba(79,58,74,.18);display:flex;justify-content:space-between;align-items:center}
+    .soc-nb-head{padding:12px 16px;border-bottom:1.8px solid rgba(79,58,74,.18);display:flex;justify-content:space-between;align-items:center;gap:8px}
     .soc-nb-line{width:100%;padding:0 16px;height:42px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid rgba(196,154,170,.28);text-align:left}
     .soc-nb-line:last-child{border-bottom:none}
     .soc-nb-line:active{background:#fdf2f6}
+    .soc-nb-dot{font-size:9px;padding:1px 5px;border-radius:4px;background:var(--gold-soft);color:#9c6e1c;font-weight:700;flex-shrink:0}
     /* EXACT Mailbox +4.5px ruled baseline lock */
     .soc-nb-wrap{padding:6px 18px 16px;background:#fffdf9}
     .soc-nb-ruled{background-image:repeating-linear-gradient(180deg,transparent 0,transparent 29px,rgba(196,154,170,.32) 29px,rgba(196,154,170,.32) 30px);background-size:100% 30px;background-position:0 0;padding:0 1px 12px;min-height:170px}
@@ -111,11 +112,19 @@
     .soc-nb-p.blank{text-indent:0}
     .soc-nb-note{position:relative;margin:8px 18px 16px;padding:10px 12px;border-radius:4px 10px 10px 4px;background:#fff7d8;border:1.5px solid #e0c278;font-size:12px;line-height:1.6;color:#5c4a2e;transform:rotate(-.5deg)}
     .soc-nb-note::before{content:"";position:absolute;left:14px;top:-7px;width:36px;height:11px;border-radius:2px;background:rgba(240,178,198,.72)}
+    .soc-stamp{padding:2px 8px;border-radius:99px;border:1.4px dashed rgba(79,58,74,.45);font-family:var(--mono);font-size:10px;color:var(--mu);background:rgba(255,255,255,.85)}
   `;
   document.head.appendChild(st);
 })();
 
 const SOC_TEX = ['tex-dot', 'tex-grid', 'tex-line'];
+const SOC_BOOK_THEMES = [
+  { bg:'linear-gradient(155deg,#f6dce6,#e8bcd0)', rib:'#e06d92' },
+  { bg:'linear-gradient(155deg,#d8e4f2,#b8cce3)', rib:'#6ca0c9' },
+  { bg:'linear-gradient(155deg,#e4e9dc,#c9d8c0)', rib:'#5ab48b' },
+  { bg:'linear-gradient(155deg,#efe1d2,#dec4ab)', rib:'#c99162' },
+  { bg:'linear-gradient(155deg,#e8dff2,#cdc0e0)', rib:'#9c84cf' }
+];
 const SOC_DEFAULT_TB = [
   { id:'tb1', cat:'毛绒小物', store:'绵绵手造铺', n:'垂耳小奶狗毛绒挂件 · 可挂包钥匙扣', p:48, s:'2340+付款', tg:['包邮','热卖'], bg:'linear-gradient(145deg,#f2d8ce,#f9efe9)', tex:'tex-dot', sub:'SOFT GOODS', lbl:'毛绒挂件', wm:'01', specs:['奶白色','浅咖色','附礼袋'], revs:[{u:'梨子',t:'摸起来像云朵一样软！'},{u:'小满',t:'挂包上每天看都开心。'}] },
   { id:'tb2', cat:'居家香氛', store:'晚风研香社', n:'晚风白茶木质调香薰蜡烛 180g', p:62, s:'840+付款', tg:['礼盒','香氛'], bg:'linear-gradient(145deg,#c9dcef,#e4dcef)', tex:'tex-grid', sub:'HOME AROMA', lbl:'白茶香氛', wm:'02', specs:['白茶雾蓝','蜜桃乌龙','雪松雨夜'], revs:[{u:'阿榆',t:'点燃后淡淡茶香，一点不腻。'}] },
@@ -388,7 +397,7 @@ window.renderMT = function() {
 };
 window.openMtStore = function(id) {
   const st = S.mtStores.find(x=>x.id===id); if (!st) return;
-  openSheet(`<div class="row spb"><div class="row" style="gap:9px"><div class="soc-mt-tile" style="width:46px;height:46px;background:${st.bg}"><b style="font-size:13px">${esc(st.zh||'店')}</b></div><div><b style="font-size:14.5px">${esc(st.n)}</b><div style="font-size:10px;color:var(--mu)">★ ${esc(st.rate||'4.8')} · 约${esc(st.tm)} · ${esc(st.fee)}</div></div></div><button class="pill" type="button" onclick="closeSheet()">关</button></div>${st.items.map(it=>`<div class="pbox row spb" style="padding:10px 12px"><div><b>${esc(it.n)}</b>${it.d?`<div style="font-size:10px;color:var(--mu)">${esc(it.d)}</div>`:''}<div style="font-family:var(--mono);color:#d96c1f;font-weight:800;font-size:12.5px">¥${it.p}</div></div><div class="row" style="gap:5px"><button class="pill" style="padding:4px 9px;font-size:10.5px" type="button" onclick="buyMtItem('${st.id}','${it.id}')">下单</button><button class="pill acc" style="padding:4px 9px;font-size:10.5px" type="button" onclick="pfmMtItem('${st.id}','${it.id}')">代付</button></div></div>`).join('')}<button class="pill soft" type="button" onclick="closeSheet();socShareToWX('美团外卖','web','${esc(st.n)}','')">分享店铺</button>`);
+  openSheet(`<div class="row spb"><div class="row" style="gap:9px"><div class="soc-mt-tile" style="width:46px;height:46px;background:${st.bg}"><b style="font-size:13px">${esc(st.zh||'店')}</b></div><div><b style="font-size:14.5px">${esc(st.n)}</b><div style="font-size:10px;color:var(--mu)">★ ${esc(st.rate||'4.8')} · 约${esc(st.tm)} · ${esc(st.fee)}</div></div></div><button class="pill" type="button" onclick="closeSheet()">关</button></div>${st.items.map(it=>`<div class="pbox row spb" style="padding:10px 12px"><div><b>${esc(it.n)}</b>${it.d?`<div style="font-size:10px;color:var(--mu)">${esc(it.d)}</div>`:''}<div style="font-family:var(--mono);color:#d96c1f;font-weight:800;font-size:12.5px">¥${it.p}</div></div><div class="row" style="gap:5px"><button class="pill" style="padding:4px 9px;font-size:10.5px" type="button" onclick="buyMtItem('${st.id}','${it.id}')">下单</button><button class="pill acc" style="padding:4px 9px;font-size:10.5px" type="button" onclick="pfmMtItem('${st.id}','${it.id}')">代付</button></div></div>`).join('')}<button class="pill soft" type="button" onclick="closeSheet();socShareToWX('美团外卖','web','${esc(st.n).replace(/'/g,'')}','')">分享店铺</button>`);
 };
 window.buyMtItem = function(sid, iid) {
   const st = S.mtStores.find(x=>x.id===sid), it = st?.items.find(x=>x.id===iid); if (!st||!it) return;
@@ -396,6 +405,10 @@ window.buyMtItem = function(sid, iid) {
   addBill('out', `外卖 · ${it.n}`, it.p, '外卖');
   S.orders.unshift({ id:uid('od'), app:'mt', title:`${st.n} · ${it.n}`, amt:it.p, etaMin, sentStep:0, ts, logs:[{ t:hmNow(new Date(ts)), who:'美团通知', txt:`订单已接单，预计 ${hmNow(new Date(ts+etaMin*60000))} 送达` }] });
   saveState(); closeSheet(); sfx('coin'); _socMtTab = 'orders'; renderMT(); toast('已下单');
+};
+window.pfmMtItem = function(sid, iid) {
+  const st = S.mtStores.find(x=>x.id===sid), it = st?.items.find(x=>x.id===iid); if (!st||!it) return;
+  closeSheet(); appendPayForMeCard('mt', it.n, it.p, st.bg, st.zh || '外卖');
 };
 async function socMtAiRefresh() {
   if (!S.api.base||!S.api.key||!S.api.model) return toast('请先配置 API'); toast('搜索新店…');
@@ -435,7 +448,7 @@ window.renderXHS = function() {
 };
 window.openXhsDetail = function(id) {
   const n = S.xhsPosts.find(x=>x.id===id); if (!n) return; if (!Array.isArray(n.cmts)) n.cmts = [];
-  openModal(`<div id="xhDetPic" class="soc-ed-cov ${n.tex||'tex-dot'}" style="height:138px;border-radius:12px;border:2px solid var(--line);background:${n.bg}">${n.mediaId?'':socXhsInnerHtml(n)}</div><div class="row spb"><span class="pill soft" style="padding:2px 8px;font-size:10px">${esc(n.u)} · #${esc(n.tag||'日常')}</span><button class="pill" style="padding:2px 9px;font-size:10.5px" type="button" onclick="closeModal()">关</button></div><b style="font-size:15px;line-height:1.4">${esc(n.t)}</b><div style="font-size:12.5px;line-height:1.65;color:var(--mu)">${esc(n.bd)}</div><div class="row spb" style="gap:5px"><button class="pill ${n.on?'acc':''}" style="padding:4px 9px;font-size:10.5px" type="button" onclick="toggleXhsLike('${n.id}');openXhsDetail('${n.id}')">${n.on?'♥':'♡'} ${n.lk}</button><button class="pill ${n.fOn?'gold':''}" style="padding:4px 9px;font-size:10.5px" type="button" onclick="socFavXhs('${n.id}')">${n.fOn?'★':'☆'} ${n.fav||0}</button><button class="pill soft" style="padding:4px 9px;font-size:10.5px" type="button" onclick="closeModal();socShareToWX('小红书','xhs','${esc(n.t)}','${esc((n.bd||'').slice(0,40))}')">发给TA</button></div><div class="soc-cmt-box"><b style="font-size:11px;color:var(--mu)">评论 (${n.cmts.length})</b>${n.cmts.length?n.cmts.map(c=>`<div><b style="color:#4f6b8c">${esc(c.w)}：</b>${esc(c.t)}</div>`).join(''):'<div style="color:var(--mu);font-size:11px">暂无评论</div>'}<div class="row" style="margin-top:4px;gap:5px"><input class="inp" id="xhCmtInp" placeholder="写评论…" style="padding:5px 9px;font-size:11.5px" /><button class="pill acc" style="padding:4px 10px;font-size:10.5px" type="button" onclick="socAddXhsCmt('${n.id}')">发</button></div></div>`);
+  openModal(`<div id="xhDetPic" class="soc-ed-cov ${n.tex||'tex-dot'}" style="height:138px;border-radius:12px;border:2px solid var(--line);background:${n.bg}">${n.mediaId?'':socXhsInnerHtml(n)}</div><div class="row spb"><span class="pill soft" style="padding:2px 8px;font-size:10px">${esc(n.u)} · #${esc(n.tag||'日常')}</span><button class="pill" style="padding:2px 9px;font-size:10.5px" type="button" onclick="closeModal()">关</button></div><b style="font-size:15px;line-height:1.4">${esc(n.t)}</b><div style="font-size:12.5px;line-height:1.65;color:var(--mu)">${esc(n.bd)}</div><div class="row spb" style="gap:5px"><button class="pill ${n.on?'acc':''}" style="padding:4px 9px;font-size:10.5px" type="button" onclick="toggleXhsLike('${n.id}');openXhsDetail('${n.id}')">${n.on?'♥':'♡'} ${n.lk}</button><button class="pill ${n.fOn?'gold':''}" style="padding:4px 9px;font-size:10.5px" type="button" onclick="socFavXhs('${n.id}')">${n.fOn?'★':'☆'} ${n.fav||0}</button><button class="pill soft" style="padding:4px 9px;font-size:10.5px" type="button" onclick="closeModal();socShareToWX('小红书','xhs','${esc(n.t).replace(/'/g,'')}','${esc((n.bd||'').slice(0,40)).replace(/'/g,'')}')">发给TA</button></div><div class="soc-cmt-box"><b style="font-size:11px;color:var(--mu)">评论 (${n.cmts.length})</b>${n.cmts.length?n.cmts.map(c=>`<div><b style="color:#4f6b8c">${esc(c.w)}：</b>${esc(c.t)}</div>`).join(''):'<div style="color:var(--mu);font-size:11px">暂无评论</div>'}<div class="row" style="margin-top:4px;gap:5px"><input class="inp" id="xhCmtInp" placeholder="写评论…" style="padding:5px 9px;font-size:11.5px" /><button class="pill acc" style="padding:4px 10px;font-size:10.5px" type="button" onclick="socAddXhsCmt('${n.id}')">发</button></div></div>`);
   if (n.mediaId) idbGet(n.mediaId).then(u => { const el=$('xhDetPic'); if (el&&u) { el.style.padding='0'; el.innerHTML=`<img src="${u}" style="width:100%;height:100%;object-fit:cover" alt=""/>`; } });
 };
 function socFavXhs(id) { const p = S.xhsPosts.find(x=>x.id===id); if (!p) return; p.fOn=!p.fOn; p.fav=Math.max(0,(p.fav||0)+(p.fOn?1:-1)); saveState(); openXhsDetail(id); }
@@ -476,7 +489,7 @@ window.renderWBApp = function() {
     ${hotCardHtml(hots, q ? 6 : 3)}
     ${posts.map(p => {
       const cmts = Array.isArray(p.cmts)?p.cmts:[], isOpen = !!_socWbOpenCmts[p.id];
-      return `<div class="pbox" style="padding:12px;display:flex;flex-direction:column;gap:7px"><div class="row spb"><div class="row" style="gap:7px"><span style="width:28px;height:28px;border-radius:50%;background:var(--gold-soft);border:1.6px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800">${esc((p.u||'我').slice(0,1))}</span><div><b style="font-size:13px">${esc(p.u)}</b>${p.v?` <span style="font-size:9px;color:#d6621c;background:#fff0e2;padding:0 4px;border-radius:4px">${esc(p.v)}</span>`:''}<div style="font-size:9.5px;color:var(--mu)">${esc(p.tm)}</div></div></div><button style="font-size:10px;color:var(--acc-dk);font-weight:700" type="button" onclick="socShareToWX('微博','web','${esc(p.u)}的微博','${esc((p.txt||'').slice(0,50))}')">发给TA</button></div><div style="font-size:13px;line-height:1.58">${esc(p.txt).replace(/(#[^#\s]+#)/g,'<span style="color:#4a7eb5">$1</span>')}</div><div class="row" style="justify-content:space-around;padding-top:6px;border-top:1px dashed var(--sh);font-size:11.5px;color:var(--mu)"><button type="button" onclick="pRp('${p.id}')">转发 ${p.rp||0}</button><button type="button" onclick="_socWbOpenCmts['${p.id}']=!_socWbOpenCmts['${p.id}'];renderWBApp()">评论 ${cmts.length}</button><button type="button" style="color:${p.on?'var(--wb)':'var(--mu)'};font-weight:700" onclick="toggleWbLike('${p.id}')">${p.on?'已赞':'赞'} ${p.likes||0}</button></div>${isOpen?`<div class="soc-cmt-box">${cmts.length?cmts.map(c=>`<div><b style="color:#4a7eb5">${esc(c.w)}：</b>${esc(c.t)}</div>`).join(''):'<div style="color:var(--mu)">暂无评论</div>'}<div class="row" style="gap:5px;margin-top:3px"><input class="inp" id="wbc_${p.id}" placeholder="写评论…" style="padding:4px 8px;font-size:11px"/><button class="pill acc" style="background:var(--wb);padding:3px 9px;font-size:10px" type="button" onclick="socAddWbCmt('${p.id}')">发</button></div></div>`:''}</div>`;
+      return `<div class="pbox" style="padding:12px;display:flex;flex-direction:column;gap:7px"><div class="row spb"><div class="row" style="gap:7px"><span style="width:28px;height:28px;border-radius:50%;background:var(--gold-soft);border:1.6px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800">${esc((p.u||'我').slice(0,1))}</span><div><b style="font-size:13px">${esc(p.u)}</b>${p.v?` <span style="font-size:9px;color:#d6621c;background:#fff0e2;padding:0 4px;border-radius:4px">${esc(p.v)}</span>`:''}<div style="font-size:9.5px;color:var(--mu)">${esc(p.tm)}</div></div></div><button style="font-size:10px;color:var(--acc-dk);font-weight:700" type="button" onclick="socShareToWX('微博','web','${esc(p.u).replace(/'/g,'')}的微博','${esc((p.txt||'').slice(0,50)).replace(/'/g,'')}')">发给TA</button></div><div style="font-size:13px;line-height:1.58">${esc(p.txt).replace(/(#[^#\s]+#)/g,'<span style="color:#4a7eb5">$1</span>')}</div><div class="row" style="justify-content:space-around;padding-top:6px;border-top:1px dashed var(--sh);font-size:11.5px;color:var(--mu)"><button type="button" onclick="pRp('${p.id}')">转发 ${p.rp||0}</button><button type="button" onclick="_socWbOpenCmts['${p.id}']=!_socWbOpenCmts['${p.id}'];renderWBApp()">评论 ${cmts.length}</button><button type="button" style="color:${p.on?'var(--wb)':'var(--mu)'};font-weight:700" onclick="toggleWbLike('${p.id}')">${p.on?'已赞':'赞'} ${p.likes||0}</button></div>${isOpen?`<div class="soc-cmt-box">${cmts.length?cmts.map(c=>`<div><b style="color:#4a7eb5">${esc(c.w)}：</b>${esc(c.t)}</div>`).join(''):'<div style="color:var(--mu)">暂无评论</div>'}<div class="row" style="gap:5px;margin-top:3px"><input class="inp" id="wbc_${p.id}" placeholder="写评论…" style="padding:4px 8px;font-size:11px"/><button class="pill acc" style="background:var(--wb);padding:3px 9px;font-size:10px" type="button" onclick="socAddWbCmt('${p.id}')">发</button></div></div>`:''}</div>`;
     }).join('')}`;
 
   v.innerHTML = `<div class="hdr"><button class="bk hdr-l" type="button" onclick="openApp('home')">‹ 桌面</button><span class="hdr-c">微博</span><div class="hdr-r" style="gap:4px"><button class="bk" type="button" onclick="socWbAiRefresh()">刷一屏</button><button class="bk" style="background:var(--wb);color:#fff" type="button" onclick="openNewWeibo()">+ 发</button></div></div><div style="padding:6px 12px;background:var(--bar);border-bottom:1.5px solid var(--sh)"><div class="seg"><button type="button" class="${_socWbTab==='feed'?'on':''}" onclick="_socWbTab='feed';renderWBApp()">动态</button><button type="button" class="${_socWbTab==='hot'?'on':''}" onclick="_socWbTab='hot';renderWBApp()">热搜</button></div></div><div class="scroll"><div class="soc-srch"><span class="soc-srch-ic">⌕</span><input class="inp" id="socWbSrch" value="${esc(_socWbQ)}" placeholder="搜热搜 / 微博 / 博主…" oninput="_socWbQ=this.value;renderWBApp()" /><button class="soc-srch-x ${_socWbQ?'on':''}" type="button" onclick="_socWbQ='';renderWBApp()">×</button></div><div class="soc-chips">${['全部','热议','生活'].map(c=>`<button type="button" class="soc-chip ${_socWbCat===c?'on':''}" onclick="_socWbCat='${c}';renderWBApp()">${c}</button>`).join('')}</div>${body}</div>`;
@@ -484,4 +497,248 @@ window.renderWBApp = function() {
 };
 window.pRp = function(id) { const q = S.wbPosts.find(x=>x.id===id); if (!q) return; q.rp=(q.rp||0)+1; S.wbPosts.unshift({ id:uid('wp'), cat:q.cat||'生活', u:S.profile.name||'我', v:'', tm:'刚刚', txt:`转发 @${q.u}：${q.txt}`, likes:0, on:false, rp:0, cmts:[] }); saveState(); sfx('tap'); renderWBApp(); toast('已转发'); };
 function socAddWbCmt(id) { const t = $('wbc_'+id)?.value.trim(); if (!t) return; const q = S.wbPosts.find(x=>x.id===id); if (!q) return; if (!Array.isArray(q.cmts)) q.cmts = []; q.cmts.push({ w:S.profile.name||'我', t }); saveState(); sfx('tap'); renderWBApp(); }
-async function socWb
+async function socWbAiRefresh() {
+  if (!S.api.base||!S.api.key||!S.api.model) return toast('请先配置 API'); toast('刷新中…');
+  try {
+    const raw = await callLLM([{ role:'system', content:'你是微博编辑。只返回纯 JSON 对象：{"hot":["热搜1","热搜2","热搜3"],"posts":[{"u":"昵称","cat":"热议/生活","txt":"带#话题#的自然微博短文","cmt":"一条热评"}]}' }, { role:'user', content:`现在是 ${todayStr()} ${hmNow()}，生成 3 条轻松热搜和 2 条动态。` }], { timeoutMs:40000 });
+    const data = socExtractJson(raw);
+    if (Array.isArray(data.hot)) {
+      data.hot.slice(0,3).forEach((t,i)=>S.wbHot.unshift({ r:1, cat:i===0?'热议':'生活', t:String(t), v:98-i*10, h:`${220-i*38}万`, tag:i===0?'爆':'新', c:i===0?'boom':'new' }));
+      S.wbHot = S.wbHot.slice(0,10).map((h,i)=>({ ...h, r:i+1 }));
+    }
+    if (Array.isArray(data.posts)) {
+      data.posts.slice(0,3).forEach(p=>S.wbPosts.unshift({ id:uid('wp'), cat:String(p.cat||'生活'), u:String(p.u||'晚风路人'), v:'', tm:'刚刚', txt:String(p.txt||''), likes:Math.floor(15+Math.random()*220), on:false, rp:Math.floor(Math.random()*30), cmts:p.cmt?[{w:'路人',t:String(p.cmt)}]:[] }));
+    }
+    saveState(); sfx('win'); renderWBApp(); toast('已刷新');
+  } catch (e) { toast('失败：'+e.message.slice(0,22)); }
+}
+
+/* =========================================================
+   5. 布纹立体日记本（默认 1 本 + 轻快翻盖 + 1:1 信纸 +4.5px 压线）
+   ========================================================= */
+let _socDiaryView = 'shelf'; // 'shelf' | 'book' | 'read'
+let _socDiaryOpenId = null;
+
+function socEnsureDiary() {
+  if (!Array.isArray(S.diaryBooks) || !S.diaryBooks.length) {
+    S.diaryBooks = [{ id:'db_default', name:'我的日记', en:'VOL.01 · DAILY', bg:SOC_BOOK_THEMES[0].bg, rib:SOC_BOOK_THEMES[0].rib }];
+  }
+  S.diaryBooks.forEach((b, i) => {
+    const th = SOC_BOOK_THEMES[i % SOC_BOOK_THEMES.length];
+    if (!b.en) b.en = `VOL.${String(i+1).padStart(2,'0')} · NOTE`;
+    if (!b.bg) b.bg = th.bg;
+    if (!b.rib) b.rib = th.rib;
+  });
+  if (!S.curDiaryBook || !S.diaryBooks.some(b => b.id === S.curDiaryBook)) S.curDiaryBook = S.diaryBooks[0].id;
+  if (!Array.isArray(S.diary)) S.diary = [];
+  S.diary.forEach(d => {
+    if (!d.bookId || !S.diaryBooks.some(b => b.id === d.bookId)) d.bookId = S.diaryBooks[0].id;
+  });
+}
+
+function socEnsureFlipOv() {
+  let ov = $('socFlipOv');
+  if (ov) return ov;
+  ov = document.createElement('div');
+  ov.id = 'socFlipOv';
+  ov.className = 'soc-flip-ov';
+  ov.innerHTML = `<div class="soc-flip-box"><div class="soc-flip-pg"><small id="socFlipEn" style="font-family:var(--mono);font-size:9px;color:var(--mu)"></small><b id="socFlipTit" style="font-size:17px;color:var(--line)"></b><small style="opacity:.45;font-family:var(--mono);font-size:8.5px">WARM LAMP</small></div><div class="soc-flip-cov" id="socFlipCov"><div class="soc-bk-lbl"><small id="socFlipCEn"></small><b id="socFlipCTit"></b></div></div></div>`;
+  document.body.appendChild(ov);
+  return ov;
+}
+
+function socOpenBookAnim(bookId) {
+  socEnsureDiary();
+  const bk = S.diaryBooks.find(b => b.id === bookId); if (!bk) return;
+  const ov = socEnsureFlipOv();
+  $('socFlipEn').textContent = bk.en;
+  $('socFlipTit').textContent = bk.name;
+  $('socFlipCEn').textContent = bk.en;
+  $('socFlipCTit').textContent = bk.name;
+  const cov = $('socFlipCov');
+  cov.style.background = bk.bg;
+  cov.style.animation = 'none';
+  cov.offsetHeight;
+  cov.style.animation = '';
+  ov.classList.add('on');
+  sfx('flip');
+  setTimeout(() => {
+    S.curDiaryBook = bookId;
+    _socDiaryView = 'book';
+    _socDiaryOpenId = null;
+    saveState();
+    renderDiary();
+    ov.classList.remove('on');
+  }, 340);
+}
+
+function socNewDiaryBook() {
+  socEnsureDiary();
+  openModal(`<div class="row spb"><b>新建日记本</b><button class="pill" type="button" onclick="closeModal()">关</button></div><input class="inp" id="dbNewName" placeholder="本子名称" /><div class="row" style="flex-wrap:wrap;gap:6px" id="dbColRow">${SOC_BOOK_THEMES.map((th,i)=>`<button type="button" data-i="${i}" style="width:28px;height:28px;border-radius:8px;background:${th.bg};border:2px solid ${i===1?'var(--line)':'var(--sh)'}"></button>`).join('')}</div><button class="pill acc" type="button" id="dbNewGo">创建</button>`);
+  let pickIdx = S.diaryBooks.length % SOC_BOOK_THEMES.length;
+  const syncPick = () => $('dbColRow').querySelectorAll('button').forEach((b,i)=>{ b.style.borderColor = i===pickIdx?'var(--line)':'var(--sh)'; });
+  syncPick();
+  $('dbColRow').querySelectorAll('button').forEach(b => { b.onclick = () => { pickIdx = +b.dataset.i; syncPick(); }; });
+  $('dbNewGo').onclick = () => {
+    const name = $('dbNewName').value.trim(); if (!name) return toast('请填本子名称');
+    const th = SOC_BOOK_THEMES[pickIdx % SOC_BOOK_THEMES.length];
+    const nb = { id:uid('db'), name, en:`VOL.${String(S.diaryBooks.length+1).padStart(2,'0')} · NOTE`, bg:th.bg, rib:th.rib };
+    S.diaryBooks.push(nb); S.curDiaryBook = nb.id; _socDiaryView = 'shelf'; _socDiaryOpenId = null;
+    saveState(); closeModal(); renderDiary(); toast(`已新建《${name}》`);
+  };
+}
+
+function socManageDiaryBook() {
+  socEnsureDiary();
+  const bk = S.diaryBooks.find(b => b.id === S.curDiaryBook); if (!bk) return;
+  openSheet(`<div class="row spb"><b>${esc(bk.name)}</b><button class="pill" type="button" onclick="closeSheet()">关</button></div><button class="pill soft" type="button" id="dbRenBtn">重命名</button>${S.diaryBooks.length>1?`<button class="pill dg" type="button" id="dbDelBtn">删除此本</button>`:''}`);
+  $('dbRenBtn').onclick = () => {
+    closeSheet();
+    openModal(`<div class="row spb"><b>重命名日记本</b><button class="pill" type="button" onclick="closeModal()">关</button></div><input class="inp" id="dbRenInp" value="${esc(bk.name)}" /><button class="pill acc" type="button" id="dbRenGo">保存</button>`);
+    $('dbRenGo').onclick = () => { const n = $('dbRenInp').value.trim(); if (!n) return; bk.name = n; saveState(); closeModal(); renderDiary(); };
+  };
+  if ($('dbDelBtn')) $('dbDelBtn').onclick = () => {
+    if (!confirm(`删除《${bk.name}》及里面全部日记？`)) return;
+    S.diary = S.diary.filter(d => d.bookId !== bk.id);
+    S.diaryBooks = S.diaryBooks.filter(b => b.id !== bk.id);
+    S.curDiaryBook = S.diaryBooks[0].id;
+    _socDiaryView = 'shelf'; _socDiaryOpenId = null;
+    saveState(); closeSheet(); renderDiary();
+  };
+}
+
+function socEditDiary(id) {
+  const d = S.diary.find(x => x.id === id); if (!d) return;
+  openModal(`<div class="row spb"><b>编辑日记</b><button class="pill" type="button" onclick="closeModal()">关</button></div><input class="inp" id="dyEdT" value="${esc(d.title)}" placeholder="标题" /><div class="row spb"><select class="inp" id="dyEdBk" style="flex:1">${S.diaryBooks.map(b=>`<option value="${b.id}" ${b.id===d.bookId?'selected':''}>${esc(b.name)}</option>`).join('')}</select><select class="inp" id="dyEdMood" style="width:76px">${['暖','晴','甜','雾','静','累'].map(m=>`<option value="${m}" ${(d.mood||'暖')===m?'selected':''}>${m}</option>`).join('')}</select></div><textarea class="ta" id="dyEdB" style="min-height:130px">${esc(d.body)}</textarea><button class="pill acc" type="button" id="dyEdGo">保存</button>`);
+  $('dyEdGo').onclick = () => {
+    d.title = $('dyEdT').value.trim() || '无题';
+    d.bookId = $('dyEdBk').value;
+    d.mood = $('dyEdMood').value;
+    d.body = $('dyEdB').value;
+    S.curDiaryBook = d.bookId;
+    saveState(); closeModal(); renderDiary();
+  };
+}
+
+window.openNewDiary = function() {
+  socEnsureDiary();
+  openModal(`<div class="row spb"><b>写日记</b><button class="pill" type="button" onclick="closeModal()">关</button></div><input class="inp" id="dyT" placeholder="标题" /><div class="row spb"><select class="inp" id="dyBk" style="flex:1">${S.diaryBooks.map(b=>`<option value="${b.id}" ${b.id===S.curDiaryBook?'selected':''}>${esc(b.name)}</option>`).join('')}</select><select class="inp" id="dyMood" style="width:76px">${['暖','晴','甜','雾','静','累'].map(m=>`<option value="${m}">${m}</option>`).join('')}</select></div><textarea class="ta" id="dyB" style="min-height:130px" placeholder="写点什么…"></textarea><button class="pill acc" type="button" id="dyGo">保存</button>`);
+  $('dyGo').onclick = () => {
+    const body = $('dyB').value.trim(); if (!body) return;
+    const bookId = $('dyBk').value || S.curDiaryBook;
+    const item = { id:uid('dy'), bookId, date:todayStr(), mood:$('dyMood').value, title:$('dyT').value.trim()||'今日碎记', body, note:'' };
+    S.diary.unshift(item);
+    S.curDiaryBook = bookId;
+    _socDiaryView = 'book';
+    saveState(); closeModal(); renderDiary();
+  };
+};
+
+window.delDiary = function(id) {
+  if (!confirm('删除这篇日记？')) return;
+  S.diary = S.diary.filter(x => x.id !== id);
+  if (_socDiaryOpenId === id) { _socDiaryOpenId = null; _socDiaryView = 'book'; }
+  saveState(); renderDiary();
+};
+
+window.renderDiary = function() {
+  socEnsureDiary();
+  const v = $('v-diary'); if (!v) return;
+
+  if (_socDiaryView === 'read' && _socDiaryOpenId) {
+    const item = S.diary.find(x => x.id === _socDiaryOpenId);
+    if (!item) { _socDiaryView = 'book'; return renderDiary(); }
+    const bk = S.diaryBooks.find(b => b.id === item.bookId) || S.diaryBooks[0];
+    const lines = String(item.body || '').split('\n');
+    v.innerHTML = `
+      <div class="hdr">
+        <button class="bk hdr-l" type="button" onclick="_socDiaryView='book';_socDiaryOpenId=null;renderDiary()">‹ 目录</button>
+        <span class="hdr-c">${esc(bk.name)}</span>
+        <button class="bk hdr-r" type="button" onclick="socEditDiary('${item.id}')">编辑</button>
+      </div>
+      <div class="scroll">
+        <div class="row spb">
+          <span class="soc-stamp">${esc(item.date)}</span>
+          <span class="pill gold" style="padding:2px 9px;font-size:10.5px">${esc(item.mood||'暖')}</span>
+        </div>
+        <div class="soc-nb-paper soc-pg-in">
+          <div class="soc-nb-head" style="background:${bk.bg}">
+            <b style="font-size:16px;font-weight:800">${esc(item.title)}</b>
+            <span style="font-family:var(--mono);font-size:9px;opacity:.7">${esc(bk.name)}</span>
+          </div>
+          <div class="soc-nb-wrap">
+            <div class="soc-nb-ruled">
+              ${lines.map(ln => ln.trim()==='' ? '<p class="soc-nb-p blank">&nbsp;</p>' : `<p class="soc-nb-p">${esc(ln)}</p>`).join('')}
+            </div>
+          </div>
+          ${item.note ? `<div class="soc-nb-note">便利贴：${esc(item.note)}</div>` : ''}
+          <div class="row spb" style="padding:10px 16px;border-top:1.4px dashed var(--pill)">
+            <button class="pill soft" style="padding:3px 10px;font-size:11px" type="button" onclick="addDiaryNote('${item.id}')">便利贴</button>
+            <button class="pill dg" style="padding:3px 10px;font-size:11px" type="button" onclick="delDiary('${item.id}')">删除</button>
+          </div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (_socDiaryView === 'book') {
+    const bk = S.diaryBooks.find(b => b.id === S.curDiaryBook) || S.diaryBooks[0];
+    const list = S.diary.filter(d => d.bookId === bk.id);
+    v.innerHTML = `
+      <div class="hdr">
+        <button class="bk hdr-l" type="button" onclick="_socDiaryView='shelf';_socDiaryOpenId=null;renderDiary()">‹ 书架</button>
+        <span class="hdr-c">${esc(bk.name)}</span>
+        <div class="hdr-r" style="gap:4px">
+          <button class="bk" type="button" onclick="socManageDiaryBook()">···</button>
+          <button class="bk" style="background:var(--acc);color:#fff" type="button" onclick="openNewDiary()">+ 写</button>
+        </div>
+      </div>
+      <div class="scroll">
+        <div class="soc-nb-paper soc-pg-in">
+          <div class="soc-nb-head" style="background:${bk.bg}">
+            <b style="font-size:15.5px;font-weight:800">${esc(bk.name)}</b>
+            <span class="soc-stamp">${list.length} 篇</span>
+          </div>
+          ${list.length ? list.map(d => `
+            <button class="soc-nb-line" type="button" onclick="_socDiaryOpenId='${d.id}';_socDiaryView='read';renderDiary()">
+              <div class="row" style="min-width:0;gap:6px">
+                <b style="font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(d.title)}</b>
+                ${d.note ? '<span class="soc-nb-dot">注</span>' : ''}
+              </div>
+              <span style="font-family:var(--mono);font-size:10px;color:var(--mu);flex-shrink:0">${esc(d.date)} ›</span>
+            </button>`).join('') : '<div style="padding:28px;text-align:center;color:var(--mu);font-size:12px">空空如也</div>'}
+        </div>
+      </div>`;
+    return;
+  }
+
+  /* Default: Woven Cloth Bookshelf */
+  v.innerHTML = `
+    <div class="hdr">
+      <button class="bk hdr-l" type="button" onclick="openApp('home')">‹ 桌面</button>
+      <span class="hdr-c">日记本</span>
+      <button class="bk hdr-r" type="button" onclick="openNewDiary()">+ 写</button>
+    </div>
+    <div class="scroll">
+      <div class="soc-shelf">
+        ${S.diaryBooks.map(bk => {
+          const cnt = S.diary.filter(d => d.bookId === bk.id).length;
+          return `<button class="soc-book" style="background:${bk.bg}" type="button" onclick="socOpenBookAnim('${bk.id}')">
+            <span class="soc-bk-st"></span>
+            <span class="soc-bk-c t"></span><span class="soc-bk-c b"></span>
+            <span class="soc-bk-rib" style="background:${bk.rib}"></span>
+            <div class="soc-bk-lbl"><small>${esc(bk.en)}</small><b>${esc(bk.name)}</b></div>
+            <span class="soc-bk-meta">${cnt} 篇</span>
+          </button>`;
+        }).join('')}
+        <button class="soc-bk-add" type="button" onclick="socNewDiaryBook()">+ 新日记本</button>
+      </div>
+    </div>`;
+};
+
+/* Gentle real-time order tracker (checks once per minute, zero fake fast-forward) */
+if (!window._socOrdTimer) {
+  window._socOrdTimer = setInterval(() => {
+    if (S.orders && S.orders.length) socSyncOrderNotifs();
+  }, 60000);
+}
