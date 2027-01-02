@@ -4,9 +4,64 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
 <meta name="theme-color" content="#faf3f6" />
-<title>暖灯小屋 · 小白机 2.0</title>
+<title>咔哒机</title>
 <link rel="stylesheet" href="style.css?v=20270102d" />
 <style id="userChatCss"></style>
+<style id="kadaSplashCss">
+  .sp-kada-stage{position:relative;display:flex;align-items:center;justify-content:center;width:196px;height:170px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .sp-kada-ring{
+    position:absolute;width:118px;height:118px;border-radius:36px;
+    border:2.5px solid var(--acc);opacity:0;pointer-events:none;
+    animation:kadaRipple 1.8s ease-out forwards;
+  }
+  @keyframes kadaRipple{
+    0%,46%{opacity:0;transform:scale(.82)}
+    52%{opacity:.55;transform:scale(.96)}
+    86%{opacity:0;transform:scale(1.42)}
+    100%{opacity:0;transform:scale(1.45)}
+  }
+  .sp-kada-logo{
+    position:relative;z-index:2;width:180px;max-width:88%;height:auto;
+    object-fit:contain;display:block;
+    transform-origin:center bottom;will-change:transform,opacity;
+    animation:kadaPress 1.35s cubic-bezier(.22,1,.36,1) forwards;
+    filter:drop-shadow(0 10px 18px rgba(79,58,74,.14));
+  }
+  .sp-kada-logo.repress{animation:kadaTap .28s cubic-bezier(.22,1,.36,1)}
+  @keyframes kadaPress{
+    0%{opacity:0;transform:translateY(-22px) scale(.86)}
+    28%{opacity:1;transform:translateY(0) scale(1.02)}
+    48%{opacity:1;transform:translateY(8px) scale(.94)}
+    64%{opacity:1;transform:translateY(-4px) scale(1.03)}
+    80%{opacity:1;transform:translateY(1px) scale(.99)}
+    100%{opacity:1;transform:translateY(0) scale(1)}
+  }
+  @keyframes kadaTap{
+    0%{transform:translateY(0) scale(1)}
+    42%{transform:translateY(8px) scale(.93)}
+    78%{transform:translateY(-2px) scale(1.02)}
+    100%{transform:translateY(0) scale(1)}
+  }
+  .sp-kada-fb{
+    display:none;align-items:center;justify-content:center;gap:6px;
+    animation:kadaPress 1.35s cubic-bezier(.22,1,.36,1) forwards;
+  }
+  .sp-kada-fb span{
+    width:58px;height:58px;border-radius:16px;border:2.4px solid var(--line);
+    box-shadow:0 5px 0 var(--sh);display:flex;align-items:center;justify-content:center;
+    font-size:26px;font-weight:800;color:#fffdf8;
+  }
+  .sp-kada-fb .kb{background:#f3b5c7;transform:rotate(-5deg)}
+  .sp-kada-fb .ky{background:#a9cbe6;transform:rotate(5deg)}
+  .sp-kada-meta{
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    opacity:0;animation:kadaFadeUp .5s ease .32s forwards;
+  }
+  @keyframes kadaFadeUp{
+    from{opacity:0;transform:translateY(6px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+</style>
 </head>
 <body>
 <div class="stage">
@@ -34,19 +89,18 @@
     <input type="file" accept=".json,application/json" id="pickJson" class="sr-file" />
     <input type="file" accept=".json,.png,application/json,image/png" id="pickCard" class="sr-file" />
 
-    <!-- Boot Splash Screen -->
-    <div class="splash" id="splash" aria-hidden="true">
+    <!-- KADA · BY Keycap Boot Splash Screen -->
+    <div class="splash" id="kadaSplash" aria-hidden="true">
       <div class="sp-stars"><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="sp-moon-box">
-        <svg viewBox="0 0 64 64" width="54" height="54" aria-hidden="true">
-          <path d="M40 12a20 20 0 1 0 12 35A16 16 0 1 1 40 12z" fill="#ffe6a8" stroke="#4f3a4a" stroke-width="2.6" stroke-linejoin="round"/>
-          <circle cx="46" cy="20" r="2.2" fill="#fff"/>
-          <circle cx="19" cy="18" r="1.6" fill="#fff"/>
-          <path d="M51 30l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2z" fill="#f7b4c8"/>
-        </svg>
+      <div class="sp-kada-stage" id="kadaSpTap">
+        <span class="sp-kada-ring"></span>
+        <img class="sp-kada-logo" id="kadaLogoImg" src="logo.png" alt="KADA · BY" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+        <div class="sp-kada-fb"><span class="kb">B</span><span class="ky">Y</span></div>
       </div>
-      <div class="sp-title">我和你</div>
-      <div class="sp-sub">WARM LAMP · OS 2.0</div>
+      <div class="sp-kada-meta">
+        <div class="sp-title">咔哒机</div>
+        <div class="sp-sub">KADA · BY</div>
+      </div>
     </div>
 
     <!-- LOCK SCREEN -->
@@ -54,7 +108,7 @@
       <div class="lk-wp-img" id="lkWpImg" aria-hidden="true"></div>
       <div class="lk-front" id="lkFront">
         <div class="lk-top-row">
-          <span class="lk-brand" id="lkBrand">WARM LAMP</span>
+          <span class="lk-brand" id="lkBrand">KADA · BY</span>
           <button class="lk-tone-btn" id="lkToneBtn" type="button" onclick="toggleLockTone()">浅字</button>
         </div>
 
@@ -62,7 +116,7 @@
           <div class="lk-date" id="lkDate">1月1日 星期五</div>
           <div class="lk-lunar" id="lkLunar"></div>
           <div class="lk-clk" id="lkClk">00:00</div>
-          <div class="lk-chip" id="lkChip"><i></i><span id="lkChipTx">暖灯在线</span></div>
+          <div class="lk-chip" id="lkChip"><i></i><span id="lkChipTx">咔哒在线</span></div>
         </div>
 
         <div class="lk-mid" aria-hidden="true"></div>
@@ -297,5 +351,55 @@
 <script src="phase1.js?v=20270102d"></script>
 <script src="social.js?v=20270102d"></script>
 <script src="media.js?v=20270102d"></script>
+<script>
+(function initKadaSplash() {
+  var sp = document.getElementById('kadaSplash');
+  var tap = document.getElementById('kadaSpTap');
+  var img = document.getElementById('kadaLogoImg');
+  if (!sp) return;
+
+  function playKadaClick() {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      var ctx = (typeof ensureAudio === 'function') ? ensureAudio() : new Ctx();
+      if (ctx.state === 'suspended') ctx.resume().catch(function(){});
+      var t = ctx.currentTime;
+      /* Soft mechanical keycap "ka-da" double click */
+      [[0, 680, 320, 0.032, 0.14], [0.055, 420, 210, 0.038, 0.11]].forEach(function(p) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(p[1], t + p[0]);
+        o.frequency.exponentialRampToValueAtTime(p[2], t + p[0] + p[3]);
+        g.gain.setValueAtTime(0.001, t + p[0]);
+        g.gain.exponentialRampToValueAtTime(p[4], t + p[0] + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + p[0] + p[3]);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t + p[0]); o.stop(t + p[0] + p[3] + 0.01);
+      });
+    } catch (e) {}
+  }
+
+  var timer = setTimeout(dismiss, 1850);
+  function dismiss() {
+    if (sp.classList.contains('done')) return;
+    sp.classList.add('done');
+    setTimeout(function() { if (sp.parentNode) sp.remove(); }, 460);
+  }
+
+  if (tap) {
+    tap.addEventListener('pointerdown', function() {
+      playKadaClick();
+      if (img) {
+        img.classList.remove('repress');
+        void img.offsetWidth;
+        img.classList.add('repress');
+      }
+      clearTimeout(timer);
+      timer = setTimeout(dismiss, 420);
+    });
+  }
+})();
+</script>
 </body>
 </html>
